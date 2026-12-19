@@ -37,7 +37,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 section{padding:24px 0 56px}
 section[hidden]{display:none}
-h2{font-size:clamp(26px,3.6vw,36px);line-height:1.05;margin:0 0 6px}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.05;margin:0 0 16px}
 h3{font-size:19px;margin:0 0 8px}
 .sub{color:var(--mute);margin:0 0 18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -121,6 +121,21 @@ dialog::backdrop{background:#0008}
 .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .who button{min-height:36px;padding:6px 12px;font-size:14px;background:#141414;color:#fff;border-color:#141414}
 section.ro form,section.ro .row button,section.ro input,section.ro .dd,section.ro button.x{pointer-events:none;opacity:.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chips button{display:inline-flex;align-items:center;gap:8px}
+.chips .dot{margin:0}
+.sws{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sw{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:1px solid #8888}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink)}
+.sws .cwn{font-weight:600;margin-left:4px}
+.mx th,.mx td{text-align:center}.mx th:first-child,.mx td:first-child{text-align:left}
+.mx input{width:4.2em;text-align:center;padding:6px;min-height:40px;font-variant-numeric:tabular-nums}
+.mx input.zero{color:var(--mute)}.mx td:first-child{white-space:nowrap}
+@media(max-width:600px){.mx input{width:3.2em;padding:4px}.mx th,.mx td{padding:8px 4px}}
+.mx tr.tot td,.ptab tr.xrow td{font-weight:700;border-bottom:0;border-top:2px solid var(--line)}
+.ptab td{vertical-align:middle}.ptab small{display:block;color:var(--mute);font-weight:400}
+.ptab .price{font-size:20px}.ptab .price input{font-size:18px;width:4.4em}
+.ptab .xin{display:inline-flex;align-items:center;gap:4px;color:var(--acc2)}.ptab .xin input{width:4em;text-align:center;font-weight:700;color:var(--acc2)}
 @media(max-width:600px){.task{grid-template-columns:28px minmax(0,1fr) 36px;grid-template-areas:"c t x" "c w x";row-gap:6px}.task .dd{justify-self:start}}
 </style>
 </head>
@@ -146,9 +161,9 @@ section.ro form,section.ro .row button,section.ro input,section.ro .dd,section.r
 <main class="wrap">
   <section id="orders" role="tabpanel">
     <h2>Orders</h2>
-    <p class="sub">Add every sale here. Stock goes down by itself.</p>
     <form class="card form" id="oform">
-      <label>Product<select id="o-prod"></select></label>
+      <label>Design<select id="o-shape"></select></label>
+      <label>Colour<select id="o-color"></select></label>
       <label>Qty<input id="o-qty" type="number" min="1" value="1" inputmode="numeric"></label>
       <label>Total €<input id="o-total" type="number" min="0" step="0.5" inputmode="decimal"></label>
       <label>Buyer<input id="o-buyer" placeholder="Name"></label>
@@ -160,26 +175,25 @@ section.ro form,section.ro .row button,section.ro input,section.ro .dd,section.r
     <div class="grid" style="margin-top:14px">
       <div class="card" style="grid-column:1/-1"><h3>All orders</h3><div class="scroll" id="olist"></div></div>
       <div class="card"><h3>Sold by</h3><div class="bars" id="bysel"></div></div>
-      <div class="card"><h3>By product</h3><div class="bars" id="byprod"></div></div>
+      <div class="card"><h3>By design</h3><div class="bars" id="byprod"></div></div>
+      <div class="card"><h3>By colour</h3><div class="bars" id="bycol"></div></div>
     </div>
   </section>
 
   <section id="designs" role="tabpanel" hidden>
     <h2>Designs</h2>
-    <p class="sub">Every design we print, side by side, sitting on our tilted desk. Drag to turn, double-click to straighten.</p>
+    <div class="chips" id="dfilter" role="group" aria-label="Colour"></div>
     <div class="dgrid" id="dlist"></div>
   </section>
 
   <section id="pricing" role="tabpanel" hidden>
     <h2>Pricing</h2>
-    <p class="sub">Change a price and the profit updates everywhere.</p>
-    <div class="grid" id="plist"></div>
+    <div class="card"><div class="scroll" id="ptab"></div></div>
     <div class="grid" style="margin-top:14px">
       <div class="card"><h3>Cost per stand</h3>
         <div class="price">€<input id="cost" type="number" min="0" step="0.1" inputmode="decimal" aria-label="Cost per stand"></div>
-        <p class="math">Filament about €0.70, plus failed prints, power and printer wear about €0.30. Goes back to Filip before the split.</p>
       </div>
-      <form class="card" id="pform"><h3>Add a product</h3>
+      <form class="card" id="pform"><h3>Add a design</h3>
         <div class="form"><label>Name<input id="np-name" required></label><label>Price €<input id="np-price" type="number" min="0" step="0.5" value="3" inputmode="decimal"></label><button class="go">Add</button></div>
       </form>
     </div>
@@ -187,21 +201,18 @@ section.ro form,section.ro .row button,section.ro input,section.ro .dd,section.r
 
   <section id="stock" role="tabpanel" hidden>
     <h2>Stock</h2>
-    <p class="sub">Stands that are printed and ready to sell. Sales take them off by themselves.</p>
-    <div class="grid" id="stocks"></div>
+    <div class="card"><div class="scroll" id="smx"></div></div>
     <div class="grid" style="margin-top:14px">
       <form class="card" id="prform"><h3>Log finished prints</h3>
-        <div class="form"><label>Product<select id="pr-prod"></select></label><label>How many<input id="pr-qty" type="number" min="1" value="1" inputmode="numeric"></label><button class="go">Add to stock</button></div>
+        <div class="form"><label>Design<select id="pr-shape"></select></label><label>Colour<select id="pr-color"></select></label><label>How many<input id="pr-qty" type="number" min="1" value="1" inputmode="numeric"></label><button class="go">Add to stock</button></div>
       </form>
-      <div class="card"><h3>Printer</h3><p style="margin:0">Prusa MINI: <b>not connected yet</b>. Later the printer can log finished prints here by itself. Until then, log them by hand.</p></div>
+      <div class="card"><h3>Printer</h3><p style="margin:0">Prusa MINI: <b>not connected</b></p></div>
     </div>
     <div class="card" style="margin-top:14px"><h3>Print log</h3><div class="scroll" id="prlog"></div></div>
   </section>
 
   <section id="partners" role="tabpanel" hidden>
     <h2>Partners</h2>
-    <p class="sub">People and places we want to work with.</p>
-    <div class="note">Friends who sell stands for commission are under <a href="#team">Team → Sales partners</a>.</div>
     <form class="card form" id="paform" style="margin-bottom:14px">
       <label>Name<input id="pa-name" required placeholder="e.g. Frederico (school socials)"></label>
       <label>Note<input id="pa-note" placeholder="What we want from them"></label>
@@ -213,7 +224,6 @@ section.ro form,section.ro .row button,section.ro input,section.ro .dd,section.r
 
   <section id="plan" role="tabpanel" hidden>
     <h2>Monthly plan</h2>
-    <p class="sub">Tick tasks when done. Launch is the first week of the second semester.</p>
     <form class="card form" id="tform" style="margin-bottom:14px;max-width:900px">
       <label>Month<select id="t-month"></select></label>
       <label>Task<input id="t-text" required></label>
@@ -225,11 +235,9 @@ section.ro form,section.ro .row button,section.ro input,section.ro .dd,section.r
 
   <section id="team" role="tabpanel" hidden>
     <h2>Team</h2>
-    <p class="sub">All three of us sell to friends in person. Each person also owns one part.</p>
     <div class="grid" id="people"></div>
 
     <h2 style="margin-top:40px">Sales partners</h2>
-    <p class="sub">Friends who sell stands for us and get a commission. Not decided yet: vote below, then set it to Decided.</p>
     <div class="card" id="comm"></div>
     <form class="card form" id="sform" style="margin:14px 0">
       <label>Name<input id="s-name" required placeholder="e.g. Jakub from 2.B"></label>
@@ -257,13 +265,11 @@ const ROLES=[["Filip","Maker + money",["Design, printing, stock","New products",
 const MONTHS=["December (break)","January","February (launch)","March","Later"];
 const STAGES=[["want","Want to ask"],["asked","Asked"],["joined","Joined us"]];
 const DEF={
-  settings:[{id:"main",cost:1},{id:"commission",type:"fixed",value:1,status:"Not decided",votes:{}}],
+  settings:[{id:"main",cost:1},{id:"commission",type:"fixed",value:1,status:"Not decided",votes:{}},{id:"colorx",White:0,Black:0,Pink:1,Mixed:1}],
+  stock:[],
   sellers:[],
   prints:[],
-  products:[
-    {id:"flat",name:"Flat stand",price:2,stock:0,model:"plain",color:"#f0eee9",order:1},
-    {id:"rim",name:"Stand with border",price:2,stock:0,model:"rim",color:"#26262a",order:2},
-    {id:"pink",name:"Pink edition",price:5,stock:0,model:"pink",color:"#f582b9",order:3}],
+  products:[["flat",2],["rim",2],["heart",3],["star",3],["pink",4],["cat",3],["sun",3]].map(([id,base])=>({id,base})),
   partners:[{id:"frederico",name:"Frederico",note:"Promotion on school socials",who:"Simon",stage:"want",created:1}],
   tasks:[
     ["December (break)","Test print on a real desk, fix design if needed","Filip"],["December (break)","Print stock: both designs + a few pink","Filip"],["December (break)","Set up our Instagram","Matúš"],["December (break)","Set up our TikTok","Matúš"],["December (break)","Set up team bank account + payment QR code","Filip"],["December (break)","Photos + 10-second video of a bottle on a stand","Matúš"],
@@ -284,19 +290,49 @@ const cls=w=>"p-"+String(w).normalize("NFD").replace(/[^A-Za-z]/g,"");
 const pill=w=>`<span class="pill ${cls(w)}">${esc(w)}</span>`;
 function list(c){const m={...Object.fromEntries((DEF[c]||[]).map(x=>[x.id,x])),...S[c]};return Object.values(m).filter(x=>!x.deleted)}
 function get(c,id){return list(c).find(x=>x.id===id)}
-// Flat and border moved from orange to white and black (the filaments we have). Older saved data still says orange.
-const RECOLOR={flat:"#f0eee9",rim:"#26262a"};
-const products=()=>list("products").map(p=>RECOLOR[p.id]&&(!p.color||p.color==="#e2701f")?{...p,color:RECOLOR[p.id]}:p).sort((a,b)=>(a.order||9)-(b.order||9));
+// Colours every design comes in. Mixed = filament swap while printing: body colour + accent
+// (the accent is the border, or the top layer on designs without a border).
+const CW={white:{name:"White",group:"White",hex:"#f0eee9"},black:{name:"Black",group:"Black",hex:"#26262a"},pink:{name:"Pink",group:"Pink",hex:"#f582b9"},
+  bw:{name:"Black + white",group:"Mixed",hex:"#26262a",accent:"#f0eee9"}};
+Object.entries(CW).forEach(([k,v])=>v.id=k);
+const CWL=Object.keys(CW),GROUPS=["White","Black","Pink","Mixed"];
+const swatchBg=c=>c.accent?`radial-gradient(circle,${c.hex} 52%,${c.accent} 54%)`:c.hex;
+const dot=c=>`<span class="dot" style="background:${swatchBg(c)}"></span>`;
+// The "products" collection holds the designs (shapes). Ids flat, rim and pink are kept from the first
+// version so saved prices, stock and orders still match: rim = Round with border, pink = Flower.
+const SHAPES={
+  flat:{name:"Flat round",model:"flat",def:"white",facts:["Round, 98 mm across","Flat top, no border"]},
+  rim:{name:"Round with border",model:"rim",def:"black",facts:["Round, 98 mm across","4 mm border so bottles can't slip off"]},
+  heart:{name:"Heart",model:"heart",def:"white",facts:["133 mm wide","Heart shape with a border"]},
+  star:{name:"Soft star",model:"star",def:"black",facts:["118 mm wide","5 rounded points with a border"]},
+  pink:{name:"Flower",model:"flower",def:"pink",facts:["94 mm across","Flower-shaped wavy edge","Heart cut in under FMS"]},
+  cat:{name:"Cat",model:"cat",def:"black",facts:["94 mm wide","Cat head with ears and a border","Eyes cut in above FMS"]},
+  sun:{name:"Sun",model:"sun",def:"white",facts:["112 mm wide","12 pointed rays, flat top, no border"]}};
+const SORDER=Object.keys(SHAPES);
+const LEGACY={flat:"white",rim:"black",pink:"pink"}; // colour of each design before colours existed
+const legacyCw=sid=>LEGACY[sid]||"white";
+function shapes(){
+  return list("products").map(p=>{const m=SHAPES[p.id];return m?{...p,...m,builtin:true}:{...p,name:p.name||"Design",facts:[],model:null,def:"white"}})
+    .sort((a,b)=>(SORDER.includes(a.id)?SORDER.indexOf(a.id):99)-(SORDER.includes(b.id)?SORDER.indexOf(b.id):99)||(a.order||0)-(b.order||0));
+}
+const extra=g=>num((get("settings","colorx")||{})[g]??0);
+// Design price. Older saved items only have "price"; the old Pink edition price already included the pink extra.
+const basePrice=s=>s.base!=null?num(s.base):s.price!=null?num(s.price)-(s.id==="pink"?1:0):3; // old Pink edition €5 = Flower €4 + pink €1
+const priceOf=(sid,cw)=>{const s=get("products",sid);return s?Math.max(0,basePrice(s))+extra(CW[cw]?.group):0};
+const vid=(sid,cw)=>sid+"."+cw;
+const parseV=v=>{v=String(v||"");const i=v.lastIndexOf(".");return i<0?[v,legacyCw(v)]:[v.slice(0,i),v.slice(i+1)]};
+const sname=sid=>SHAPES[sid]?.name||get("products",sid)?.name||"?";
+const vname=v=>{const [s,c]=parseV(v);return sname(s)+(CW[c]?" · "+CW[c].name:"")};
+function stockOf(v){const [s,c]=parseV(v),it=get("stock",vid(s,c));if(it)return num(it.qty);return c===legacyCw(s)?num(get("products",s)?.stock):0}
+let dfilter="All";const pick={};try{dfilter=localStorage.getItem("fms-dfilter")||"All"}catch{}
+// Colour a design card shows: the filter's colour, else the dot picked on that card, else the design's own colour.
+function shownCw(s){const p=pick[s.id];if(dfilter!=="All")return p&&CW[p]?.group===dfilter?p:CWL.find(k=>CW[k].group===dfilter);return p||s.def}
+const setStock=(v,q)=>{const [s,c]=parseV(v);put("stock",{id:vid(s,c),qty:Math.max(0,Math.round(q))})};
 const cost=()=>num(get("settings","main")?.cost??1);
 const OPTS=[["f0.5","fixed",0.5],["f1","fixed",1],["p10","pct",10],["p20","pct",20],["p25","pct",25]];
 const optLabel=(t,v)=>t==="pct"?`${v}% of price`:`${eur(v)} per stand`;
 const commRule=()=>get("settings","commission")||{type:"fixed",value:1,votes:{}};
 const commFor=(price,r=commRule())=>Math.round((r.type==="pct"?price*num(r.value)/100:num(r.value))*100)/100;
-const DESIGNS={
-  plain:["Round, 98 mm across","Flat top, no border","8° wedge levels the tilted desk","Hook drops into the pen groove","FMS logo cut into the top"],
-  rim:["Round, 98 mm across","4 mm border so bottles can't slip off","8° wedge levels the tilted desk","Hook drops into the pen groove","FMS logo cut into the top"],
-  pink:["Flower-shaped wavy edge","Heart and FMS cut into the top","8° wedge levels the tilted desk","Hook drops into the pen groove"]};
-const COLORS={"#e2701f":"Orange","#f582b9":"Pink","#f48fb1":"Pink","#f0eee9":"White","#26262a":"Black","#f2f2ee":"White","#222222":"Black"};
 const SST=[["possible","Possible"],["asked","Asked"],["in","Selling for us"],["no","Said no"]];
 const sellerNames=()=>list("sellers").filter(x=>x.status==="in").map(x=>x.name);
 
@@ -331,7 +367,7 @@ function failed(e){
 }
 const can=c=>mode==="local"||me?.perms?.[c]==="edit";
 function gate(){ // read-only look for sections you can't edit (server checks too)
-  [["orders","orders"],["pricing","products"],["stock","products"],["partners","partners"],["plan","tasks"],["team","sellers"]].forEach(([s,c])=>$(s).classList.toggle("ro",!can(c)));
+  [["orders","orders"],["pricing","products"],["stock","stock"],["partners","partners"],["plan","tasks"],["team","sellers"]].forEach(([s,c])=>$(s).classList.toggle("ro",!can(c)));
 }
 function openApp(){
   $("login").hidden=true;$("app").hidden=false;
@@ -389,58 +425,67 @@ addEventListener("hashchange",()=>show(location.hash.slice(1)));
 
 // ---- render ----
 function render(){
-  const ps=products(),os=list("orders").sort((a,b)=>(b.created||0)-(a.created||0)),c=cost();
+  const ss=shapes(),os=list("orders").sort((a,b)=>(b.created||0)-(a.created||0)),c=cost();
   const sold=os.reduce((s,o)=>s+num(o.qty),0),rev=os.reduce((s,o)=>s+num(o.total),0);
   const unpaid=os.filter(o=>!o.paid).reduce((s,o)=>s+num(o.total),0);
   const sellerSet=new Set(list("sellers").map(x=>x.name));
   const orderComm=o=>sellerSet.has(o.seller)?commFor(num(o.total)/Math.max(1,num(o.qty)))*num(o.qty):0;
   const comms=os.reduce((s,o)=>s+orderComm(o),0);
-  const profit=rev-sold*c-comms,stock=ps.reduce((s,p)=>s+num(p.stock),0);
+  const vOf=o=>vid(...parseV(o.product));
+  const soldOf=v=>os.filter(o=>vOf(o)===v).reduce((s,o)=>s+num(o.qty),0);
+  const stock=ss.reduce((t,s)=>t+CWL.reduce((u,cw)=>u+stockOf(vid(s.id,cw)),0),0);
+  const profit=rev-sold*c-comms;
   const joined=list("partners").filter(p=>p.stage==="joined").length;
   $("kpis").innerHTML=[[sold,"stands sold"],[eur(rev),"money in"],[eur(profit),"profit"],[eur(profit/3),"each of us"],[stock,"in stock"],[eur(unpaid),"not paid yet"],[joined,"partners joined"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
 
   // orders form selects (keep current choice)
   const keep=(sel,html)=>{const v=sel.value;sel.innerHTML=html;if([...sel.options].some(o=>o.value===v))sel.value=v};
-  keep($("o-prod"),ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${eur(num(p.price))})</option>`).join(""));
+  const shapeOpts=ss.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""),cwOpts=CWL.map(k=>`<option value="${k}">${CW[k].name}</option>`).join("");
+  keep($("o-shape"),shapeOpts);keep($("o-color"),cwOpts);
   const partnerNames=[...new Set(sellerNames().concat(list("partners").filter(p=>p.stage==="joined").map(p=>p.name)))];
   keep($("o-seller"),PEOPLE.concat(partnerNames).map(n=>`<option>${esc(n)}</option>`).join(""));
   if(me&&$("o-seller").dataset.set==="1"){$("o-seller").value=me.name;$("o-seller").dataset.set="2"}
   if(!$("o-total").dataset.touched)autoTotal();
-  $("olist").innerHTML=os.length?`<table><thead><tr><th>Date</th><th>Buyer</th><th>Product</th><th class="n">Qty</th><th class="n">Total</th><th>Sold by</th><th>Pay</th><th>Paid</th><th></th></tr></thead><tbody>${os.map(o=>`<tr><td>${esc(o.date)}</td><td>${esc(o.buyer)}</td><td>${esc(get("products",o.product)?.name||o.productName||"?")}</td><td class="n">${esc(o.qty)}</td><td class="n">${eur(num(o.total))}</td><td>${pill(o.seller)}</td><td>${o.pay==="qr"?"QR":"Cash"}</td><td><input type="checkbox" data-paid="${esc(o.id)}" ${o.paid?"checked":""} aria-label="Paid"> ${o.paid?"":'<span class="unpaid">no</span>'}</td><td><button class="x" data-delo="${esc(o.id)}" aria-label="Delete order">✕</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No orders yet. Add the first sale above.</p>`;
+  $("olist").innerHTML=os.length?`<table><thead><tr><th>Date</th><th>Buyer</th><th>Design</th><th class="n">Qty</th><th class="n">Total</th><th>Sold by</th><th>Pay</th><th>Paid</th><th></th></tr></thead><tbody>${os.map(o=>`<tr><td>${esc(o.date)}</td><td>${esc(o.buyer)}</td><td style="white-space:nowrap">${CW[parseV(o.product)[1]]?dot(CW[parseV(o.product)[1]]):""}${esc(get("products",parseV(o.product)[0])?vname(o.product):o.productName||"?")}</td><td class="n">${esc(o.qty)}</td><td class="n">${eur(num(o.total))}</td><td>${pill(o.seller)}</td><td>${o.pay==="qr"?"QR":"Cash"}</td><td><input type="checkbox" data-paid="${esc(o.id)}" ${o.paid?"checked":""} aria-label="Paid"> ${o.paid?"":'<span class="unpaid">no</span>'}</td><td><button class="x" data-delo="${esc(o.id)}" aria-label="Delete order">✕</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No orders yet.</p>`;
   const group=(f)=>{const m={};os.forEach(o=>{const k=f(o);m[k]=(m[k]||0)+num(o.qty)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const bars=(rows,el)=>{const mx=Math.max(1,...rows.map(r=>r[1]));$(el).innerHTML=rows.length?rows.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><span>${v}</span></div>`).join(""):`<p class="empty">Nothing yet.</p>`};
-  bars(group(o=>o.seller),"bysel");bars(group(o=>get("products",o.product)?.name||"?"),"byprod");
+  bars(group(o=>o.seller),"bysel");bars(group(o=>sname(parseV(o.product)[0])),"byprod");bars(group(o=>CW[parseV(o.product)[1]]?.group||"?"),"bycol");
 
-  // designs (viewers stay alive between renders)
-  const okc=x=>/^#[0-9a-f]{6}$/i.test(x)?x:"#e2701f";
-  const sig=ps.map(p=>p.id+"/"+p.model+"/"+okc(p.color)).join("|");
+  // designs: one card per shape, colour dots recolour its 3D view (viewers stay alive between renders)
+  $("dfilter").innerHTML=["All",...GROUPS].map(g=>{const c=CWL.find(k=>CW[k].group===g);return `<button type="button" data-f="${g}" class="${dfilter===g?"on":""}" aria-pressed="${dfilter===g}">${g==="All"?"":dot(CW[c])}${g}</button>`}).join("");
+  const sig=ss.map(s=>s.id+"/"+s.model).join("|");
   if($("dlist").dataset.sig!==sig){
     $("dlist").dataset.sig=sig;window.viewersReset?.();
-    $("dlist").innerHTML=ps.map(p=>`<div class="dcard" data-pid="${esc(p.id)}">${p.model?`<div class="view" data-model="${esc(p.model)}" data-color="${okc(p.color)}"></div>`:`<div class="view none">No 3D model yet</div>`}<div class="dinfo"></div></div>`).join("");
-    if(!$("designs").hidden)window.viewersShow?.();
+    $("dlist").innerHTML=ss.map(s=>`<div class="dcard" data-sid="${esc(s.id)}">${s.model?`<div class="view" data-model="${esc(s.model)}"></div>`:`<div class="view none">No 3D model yet</div>`}<div class="dinfo"></div></div>`).join("");
   }
-  ps.forEach(p=>{const el=$("dlist").querySelector(`[data-pid="${CSS.escape(p.id)}"] .dinfo`);if(!el)return;
-    el.innerHTML=`<h3>${esc(p.name)}<small>${eur(num(p.price))}</small></h3>
-      <span class="chip"><i style="background:${okc(p.color)}"></i>${COLORS[okc(p.color).toLowerCase()]||okc(p.color)}</span>
-      ${DESIGNS[p.model]?`<ul>${DESIGNS[p.model].map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
-      <div class="facts"><span><b>${num(p.stock)}</b> in stock</span><span><b>${os.filter(o=>o.product===p.id).reduce((s,o)=>s+num(o.qty),0)}</b> sold</span></div>`});
+  ss.forEach(s=>{const card=$("dlist").querySelector(`[data-sid="${CSS.escape(s.id)}"]`);if(!card)return;
+    const cw=shownCw(s),v=vid(s.id,cw),view=card.querySelector(".view[data-model]");
+    if(view&&view.dataset.color!==cw){view.dataset.color=cw;window.viewerPaint?.(view)}
+    const opts=CWL.filter(k=>dfilter==="All"||CW[k].group===dfilter),all=CWL.reduce((t,k)=>t+stockOf(vid(s.id,k)),0);
+    card.querySelector(".dinfo").innerHTML=`<h3>${esc(s.name)}<small>${eur(priceOf(s.id,cw))}</small></h3>
+      <div class="sws">${opts.map(k=>`<button type="button" class="sw" data-sw="${esc(s.id)}" data-cw="${k}" aria-pressed="${k===cw}" aria-label="${CW[k].name}" title="${CW[k].name}" style="background:${swatchBg(CW[k])}"></button>`).join("")}<span class="cwn">${CW[cw].name}</span></div>
+      ${s.facts.length?`<ul>${s.facts.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+      <div class="facts"><span><b>${stockOf(v)}</b> in stock</span><span><b>${soldOf(v)}</b> sold</span><span><b>${all}</b> in stock, all colours</span></div>`});
+  if(!$("designs").hidden)window.viewersShow?.();
 
   // pricing
   $("cost").value=c;
-  $("plist").innerHTML=ps.map(p=>{const pr=num(p.price),mine=os.filter(o=>o.product===p.id),n=mine.reduce((s,o)=>s+num(o.qty),0),m=mine.reduce((s,o)=>s+num(o.total),0);return `<div class="card prod">
-    <h3><span class="dot" style="background:${okc(p.color)}"></span>${esc(p.name)}</h3>
-    <div class="price">€<input type="number" min="0" step="0.5" value="${pr}" data-price="${esc(p.id)}" aria-label="Price of ${esc(p.name)}" inputmode="decimal"></div>
-    <div class="rows"><div><span>Cost</span><b>${eur(c)}</b></div><div><span>Profit per stand</span><b>${eur(pr-c)}</b></div><div><span>Each of us per stand</span><b>${eur((pr-c)/3)}</b></div><div><span>Sold so far</span><b>${n} · ${eur(m)}</b></div></div>
-    ${p.model?"":`<button class="x" data-delp="${esc(p.id)}" style="margin-top:8px">Delete product</button>`}</div>`}).join("");
+  $("ptab").innerHTML=`<table class="ptab"><thead><tr><th>Design</th><th>Design price</th>${GROUPS.map(g=>`<th class="n">${dot(CW[CWL.find(k=>CW[k].group===g)])}${g}</th>`).join("")}<th class="n">Sold</th><th></th></tr></thead><tbody>
+    ${ss.map(s=>{const mine=os.filter(o=>parseV(o.product)[0]===s.id),n=mine.reduce((t,o)=>t+num(o.qty),0),m=mine.reduce((t,o)=>t+num(o.total),0);
+      return `<tr><td><b>${esc(s.name)}</b></td><td><div class="price">€<input type="number" min="0" step="0.5" value="${Math.max(0,basePrice(s))}" data-base="${esc(s.id)}" aria-label="Price of ${esc(s.name)}" inputmode="decimal"></div></td>
+      ${GROUPS.map(g=>{const k=CWL.find(x=>CW[x].group===g),pr=priceOf(s.id,k);return `<td class="n"><b>${eur(pr)}</b><small style="${pr-c<=0?"color:var(--bad)":""}">profit ${eur(pr-c)}</small></td>`}).join("")}
+      <td class="n">${n}<small>${eur(m)}</small></td><td>${s.builtin?"":`<button class="x" data-delp="${esc(s.id)}" aria-label="Delete design">✕</button>`}</td></tr>`}).join("")}
+    <tr class="xrow"><td>Colour extra</td><td></td>${GROUPS.map(g=>`<td class="n"><span class="xin">+€<input type="number" min="0" step="0.5" value="${extra(g)}" data-extra="${g}" aria-label="${g} extra" inputmode="decimal"></span></td>`).join("")}<td></td><td></td></tr>
+    </tbody></table>`;
 
-  // stock
-  keep($("pr-prod"),ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(""));
-  $("stocks").innerHTML=ps.map(p=>{const st=num(p.stock);return `<div class="card prod">
-    <h3><span class="dot" style="background:${okc(p.color)}"></span>${esc(p.name)}</h3>
-    <p class="${st<5?"low":"math"}" style="margin:4px 0 12px">${st===0?"Out of stock, print more":st<5?"Running low":"ready to sell"}</p>
-    <div class="row"><button class="sm" data-st="${esc(p.id)}" data-d="-1" aria-label="One less">−</button><input class="stock" type="number" min="0" value="${st}" data-stock="${esc(p.id)}" aria-label="Stock of ${esc(p.name)}" style="width:4.5em" inputmode="numeric"><button class="sm" data-st="${esc(p.id)}" data-d="1" aria-label="One more">+</button></div></div>`}).join("");
+  // stock: one row per design, one column per colour
+  keep($("pr-shape"),shapeOpts);keep($("pr-color"),cwOpts);
+  const colTot=CWL.map(k=>ss.reduce((t,s)=>t+stockOf(vid(s.id,k)),0));
+  $("smx").innerHTML=`<table class="mx"><thead><tr><th>Design</th>${CWL.map(k=>`<th>${dot(CW[k])}${CW[k].name}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+    ${ss.map(s=>{const q=CWL.map(k=>stockOf(vid(s.id,k)));return `<tr><td><b>${esc(s.name)}</b></td>${q.map((n,i)=>`<td><input type="number" min="0" value="${n}" class="${n?"":"zero"}" data-stk="${esc(vid(s.id,CWL[i]))}" aria-label="${esc(s.name)}, ${CW[CWL[i]].name}" inputmode="numeric"></td>`).join("")}<td><b>${q.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join("")}
+    <tr class="tot"><td>Total</td>${colTot.map(n=>`<td>${n}</td>`).join("")}<td>${stock}</td></tr></tbody></table>`;
   const prs=list("prints").sort((a,b)=>(b.created||0)-(a.created||0));
-  $("prlog").innerHTML=prs.length?`<table><thead><tr><th>Date</th><th>Product</th><th class="n">Printed</th><th>Logged by</th><th></th></tr></thead><tbody>${prs.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(get("products",x.product)?.name||x.productName||"?")}</td><td class="n">${esc(x.qty)}</td><td>${x.editedBy?pill(x.editedBy):""}</td><td><button class="x" data-delpr="${esc(x.id)}" aria-label="Delete">✕</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No prints logged yet.</p>`;
+  $("prlog").innerHTML=prs.length?`<table><thead><tr><th>Date</th><th>Design</th><th class="n">Printed</th><th>Logged by</th><th></th></tr></thead><tbody>${prs.map(x=>`<tr><td>${esc(x.date)}</td><td>${CW[parseV(x.product)[1]]?dot(CW[parseV(x.product)[1]]):""}${esc(get("products",parseV(x.product)[0])?vname(x.product):x.productName||"?")}</td><td class="n">${esc(x.qty)}</td><td>${x.editedBy?pill(x.editedBy):""}</td><td><button class="x" data-delpr="${esc(x.id)}" aria-label="Delete">✕</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No prints logged yet.</p>`;
 
   // partners
   const pas=list("partners").sort((a,b)=>(a.created||0)-(b.created||0));
@@ -458,7 +503,7 @@ function render(){
   $("people").innerHTML=ROLES.map(([n,r,o])=>{const mine=ts.filter(t=>t.who===n&&!t.done).length;return `<div class="card"><h3>${pill(n)}</h3><b style="font-size:20px">${r}</b><ul>${o.map(x=>`<li>${x}</li>`).join("")}</ul><small style="color:var(--mute)">${mine} open tasks</small></div>`}).join("");
 
   // commission decision
-  const r=commRule(),votes=r.votes||{},ups=[...new Set(ps.map(p=>num(p.price)))].sort((a,b)=>a-b);
+  const r=commRule(),votes=r.votes||{},ups=[...new Set(ss.flatMap(s=>GROUPS.map(g=>priceOf(s.id,CWL.find(k=>CW[k].group===g)))))].sort((a,b)=>a-b);
   const cell=(t,v,pr)=>{const cm=commFor(pr,{type:t,value:v}),left=pr-c-cm;return `<td class="n" style="${left<=0?"color:var(--bad);font-weight:700":""}">${eur(left/3)}<br><small style="color:var(--mute)">partner ${eur(cm)}</small></td>`};
   const isCur=(t,v)=>r.type===t&&num(r.value)===num(v);
   const rows=OPTS.slice();if(!OPTS.some(([,t,v])=>isCur(t,v)))rows.push(["custom",r.type,num(r.value)]);
@@ -468,18 +513,15 @@ function render(){
       <label>${r.type==="pct"?"Percent":"Euro per stand"}<input id="c-val" type="number" min="0" step="${r.type==="pct"?1:0.1}" value="${num(r.value)}" inputmode="decimal"></label>
       <label>Status<select id="c-status">${["Not decided","Decided"].map(x=>`<option ${r.status===x?"selected":""}>${x}</option>`).join("")}</select></label>
     </div>
-    <p class="math" style="margin:0 0 12px">Each cell: what each of us keeps per stand after the ${eur(c)} cost and the partner's cut. Red = we lose money.</p>
     <div class="scroll"><table><thead><tr><th>Option</th>${ups.map(u=>`<th class="n">At ${eur(u)}</th>`).join("")}<th>Votes</th><th></th></tr></thead><tbody>
     ${rows.map(([k,t,v])=>{const who=Object.entries(votes).filter(([,o])=>o===k).map(([n])=>n);return `<tr style="${isCur(t,v)?"background:color-mix(in srgb,var(--acc) 16%,transparent)":""}"><td><b>${optLabel(t,v)}</b>${isCur(t,v)?'<br><small style="color:var(--acc2);font-weight:600">current rule</small>':""}</td>${ups.map(u=>cell(t,v,u)).join("")}<td>${who.map(pill).join(" ")||'<small style="color:var(--mute)">none</small>'}</td><td style="white-space:nowrap">${me?`<button class="sm ${votes[me.name]===k?"on":""}" data-vote="${k}">My vote</button> `:""}<button class="sm" data-use="${t}:${v}">Use</button></td></tr>`}).join("")}
-    </tbody></table></div>
-    <p class="math">How we decide: each of us votes. When 2 of 3 agree, press Use on that option and set Status to Decided. The partner's commission is taken off our profit at the top.</p>`;
+    </tbody></table></div>`;
 
   // sales partners list
   keep($("s-who"),PEOPLE.map(n=>`<option>${esc(n)}</option>`).join(""));
-  const ss=list("sellers").sort((a,b)=>(a.created||0)-(b.created||0));
-  $("slist").innerHTML=ss.length?`<table><thead><tr><th>Name</th><th>Note</th><th>Asks</th><th>Status</th><th class="n">Sold</th><th class="n">Earned</th><th></th></tr></thead><tbody>${ss.map(x=>{const mine=os.filter(o=>o.seller===x.name);const n=mine.reduce((s,o)=>s+num(o.qty),0),e=mine.reduce((s,o)=>s+orderComm(o),0);
-    return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.note)}</td><td>${x.who?pill(x.who):""}</td><td><select data-sst="${esc(x.id)}" aria-label="Status">${SST.map(([k,l])=>`<option value="${k}" ${x.status===k?"selected":""}>${l}</option>`).join("")}</select></td><td class="n">${n}</td><td class="n">${eur(e)}</td><td><button class="x" data-dels="${esc(x.id)}" aria-label="Delete">✕</button></td></tr>`}).join("")}</tbody></table>
-    <p class="math">Set a partner to "Selling for us" and they show up in "Sold by" when adding an order.</p>`:`<p class="empty">No possible partners yet. Add friends who could sell for us above.</p>`;
+  const sl=list("sellers").sort((a,b)=>(a.created||0)-(b.created||0));
+  $("slist").innerHTML=sl.length?`<table><thead><tr><th>Name</th><th>Note</th><th>Asks</th><th>Status</th><th class="n">Sold</th><th class="n">Earned</th><th></th></tr></thead><tbody>${sl.map(x=>{const mine=os.filter(o=>o.seller===x.name);const n=mine.reduce((s,o)=>s+num(o.qty),0),e=mine.reduce((s,o)=>s+orderComm(o),0);
+    return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.note)}</td><td>${x.who?pill(x.who):""}</td><td><select data-sst="${esc(x.id)}" aria-label="Status">${SST.map(([k,l])=>`<option value="${k}" ${x.status===k?"selected":""}>${l}</option>`).join("")}</select></td><td class="n">${n}</td><td class="n">${eur(e)}</td><td><button class="x" data-dels="${esc(x.id)}" aria-label="Delete">✕</button></td></tr>`}).join("")}</tbody></table>`:`<p class="empty">No sales partners yet.</p>`;
   enhanceAll();
 }
 
@@ -525,25 +567,26 @@ document.addEventListener("keydown",e=>{
 });
 addEventListener("resize",()=>closeDD());
 addEventListener("scroll",e=>{if(openDD&&!openDD.m.contains(e.target))closeDD()},true);
-function autoTotal(){const p=get("products",$("o-prod").value);if(p)$("o-total").value=num(p.price)*Math.max(1,num($("o-qty").value))}
+function autoTotal(){if(get("products",$("o-shape").value))$("o-total").value=priceOf($("o-shape").value,$("o-color").value)*Math.max(1,num($("o-qty").value))}
 
 // ---- events ----
-$("o-prod").addEventListener("change",()=>{delete $("o-total").dataset.touched;autoTotal()});
+["o-shape","o-color"].forEach(i=>$(i).addEventListener("change",()=>{delete $("o-total").dataset.touched;autoTotal()}));
 $("o-qty").addEventListener("input",()=>{if(!$("o-total").dataset.touched)autoTotal()});
 $("o-total").addEventListener("input",()=>$("o-total").dataset.touched=1);
 $("oform").addEventListener("submit",e=>{e.preventDefault();
-  const p=get("products",$("o-prod").value);if(!p)return;const qty=Math.max(1,Math.round(num($("o-qty").value)));
+  if(!get("products",$("o-shape").value))return;const v=vid($("o-shape").value,$("o-color").value),qty=Math.max(1,Math.round(num($("o-qty").value))),had=stockOf(v);
   const now=new Date(),date=`${now.getDate()}.${now.getMonth()+1}.${now.getFullYear()}`;
-  put("orders",{id:uid(),created:Date.now(),date,product:p.id,productName:p.name,qty,total:num($("o-total").value),buyer:$("o-buyer").value.trim(),seller:$("o-seller").value,pay:$("o-pay").value,paid:$("o-paid").checked});
-  put("products",{...p,stock:Math.max(0,num(p.stock)-qty)});
-  $("o-buyer").value="";$("o-qty").value=1;delete $("o-total").dataset.touched;autoTotal();toast(num(p.stock)<qty?`Added. Stock was only ${num(p.stock)}, print more ${p.name}`:`Added: ${qty}× ${p.name}`);
+  put("orders",{id:uid(),created:Date.now(),date,product:v,productName:vname(v),qty,total:num($("o-total").value),buyer:$("o-buyer").value.trim(),seller:$("o-seller").value,pay:$("o-pay").value,paid:$("o-paid").checked});
+  setStock(v,had-qty);
+  $("o-buyer").value="";$("o-qty").value=1;delete $("o-total").dataset.touched;autoTotal();toast(had<qty?`Added. Stock was only ${had}, print more ${vname(v)}`:`Added: ${qty}× ${vname(v)}`);
 });
 let undo=null;
 function toast(msg,fn){document.querySelector(".toast")?.remove();const t=document.createElement("div");t.className="toast";t.textContent=msg;if(fn){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{fn();t.remove()};t.append(b)}document.body.append(t);clearTimeout(undo);undo=setTimeout(()=>t.remove(),5000)}
 document.addEventListener("change",e=>{const d=e.target.dataset;
   if(d.paid){const o=get("orders",d.paid);if(o)put("orders",{...o,paid:e.target.checked})}
-  if(d.price){const p=get("products",d.price);if(p)put("products",{...p,price:Math.max(0,num(e.target.value))})}
-  if(d.stock){const p=get("products",d.stock);if(p)put("products",{...p,stock:Math.max(0,Math.round(num(e.target.value)))})}
+  if(d.base){const p=get("products",d.base);if(p)put("products",{...p,base:Math.max(0,num(e.target.value))})}
+  if(d.extra){put("settings",{...(get("settings","colorx")||{}),id:"colorx",[d.extra]:Math.max(0,num(e.target.value))})}
+  if(d.stk)setStock(d.stk,num(e.target.value));
   if(d.done){const t=get("tasks",d.done);if(t)put("tasks",{...t,done:e.target.checked})}
   if(d.who){const t=get("tasks",d.who);if(t)put("tasks",{...t,who:e.target.value})}
   if(d.sst){const x=get("sellers",d.sst);if(x)put("sellers",{...x,status:e.target.value})}
@@ -551,9 +594,10 @@ document.addEventListener("change",e=>{const d=e.target.dataset;
   if(e.target.id==="cost")put("settings",{...(get("settings","main")||{id:"main"}),cost:Math.max(0,num(e.target.value))});
 });
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.st){const p=get("products",d.st);if(p)put("products",{...p,stock:Math.max(0,num(p.stock)+num(d.d))})}
-  if(d.delo){const o=get("orders",d.delo);if(!o)return;const p=get("products",o.product);del("orders",o.id);if(p)put("products",{...p,stock:num(p.stock)+num(o.qty)});
-    toast("Order deleted, stock put back",()=>{put("orders",o);const q=get("products",o.product);if(q)put("products",{...q,stock:Math.max(0,num(q.stock)-num(o.qty))})})}
+  if(d.sw){pick[d.sw]=d.cw;render();document.querySelector(`[data-sw="${CSS.escape(d.sw)}"][data-cw="${d.cw}"]`)?.focus()}
+  if(d.f){dfilter=d.f;try{localStorage.setItem("fms-dfilter",d.f)}catch{}render();document.querySelector(`[data-f="${d.f}"]`)?.focus()}
+  if(d.delo){const o=get("orders",d.delo);if(!o)return;del("orders",o.id);if(get("products",parseV(o.product)[0]))setStock(o.product,stockOf(o.product)+num(o.qty));
+    toast("Order deleted, stock put back",()=>{put("orders",o);if(get("products",parseV(o.product)[0]))setStock(o.product,stockOf(o.product)-num(o.qty))})}
   if(d.vote&&me){const r=commRule();put("settings",{...r,id:"commission",votes:{...(r.votes||{}),[me.name]:d.vote}})}
   if(d.use){const [t,v]=d.use.split(":");const r=commRule();put("settings",{...r,id:"commission",type:t,value:num(v)})}
   if(d.dels){const x=get("sellers",d.dels);if(x){del("sellers",x.id);toast("Partner deleted",()=>put("sellers",{...x,deleted:false}))}}
@@ -561,28 +605,38 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.delpa){const p=get("partners",d.delpa);if(p){del("partners",p.id);toast("Partner deleted",()=>put("partners",{...p,deleted:false}))}}
   if(d.delt){const t=get("tasks",d.delt);if(t){del("tasks",t.id);toast("Task deleted",()=>put("tasks",{...t,deleted:false}))}}
   if(d.delp){const p=get("products",d.delp);if(p){del("products",p.id);toast("Product deleted",()=>put("products",{...p,deleted:false}))}}
-  if(d.delpr){const x=get("prints",d.delpr);if(!x)return;const p=get("products",x.product);del("prints",x.id);if(p)put("products",{...p,stock:Math.max(0,num(p.stock)-num(x.qty))});
-    toast("Print log removed, stock taken off",()=>{put("prints",{...x,deleted:false});const q=get("products",x.product);if(q)put("products",{...q,stock:num(q.stock)+num(x.qty)})})}
+  if(d.delpr){const x=get("prints",d.delpr);if(!x)return;del("prints",x.id);if(get("products",parseV(x.product)[0]))setStock(x.product,stockOf(x.product)-num(x.qty));
+    toast("Print log removed, stock taken off",()=>{put("prints",{...x,deleted:false});if(get("products",parseV(x.product)[0]))setStock(x.product,stockOf(x.product)+num(x.qty))})}
 });
-$("prform").addEventListener("submit",e=>{e.preventDefault();const p=get("products",$("pr-prod").value);if(!p)return;const qty=Math.max(1,Math.round(num($("pr-qty").value)));
-  const now=new Date();put("prints",{id:uid(),created:Date.now(),date:`${now.getDate()}.${now.getMonth()+1}.${now.getFullYear()}`,product:p.id,productName:p.name,qty});
-  put("products",{...p,stock:num(p.stock)+qty});$("pr-qty").value=1;toast(`+${qty} ${p.name} in stock`)});
-$("pform").addEventListener("submit",e=>{e.preventDefault();const n=$("np-name").value.trim();if(!n)return;put("products",{id:uid(),name:n,price:num($("np-price").value),stock:0,order:Date.now()});$("np-name").value=""});
+$("prform").addEventListener("submit",e=>{e.preventDefault();if(!get("products",$("pr-shape").value))return;const v=vid($("pr-shape").value,$("pr-color").value),qty=Math.max(1,Math.round(num($("pr-qty").value)));
+  const now=new Date();put("prints",{id:uid(),created:Date.now(),date:`${now.getDate()}.${now.getMonth()+1}.${now.getFullYear()}`,product:v,productName:vname(v),qty});
+  setStock(v,stockOf(v)+qty);$("pr-qty").value=1;toast(`+${qty} ${vname(v)} in stock`)});
+$("pform").addEventListener("submit",e=>{e.preventDefault();const n=$("np-name").value.trim();if(!n)return;put("products",{id:uid(),name:n,base:num($("np-price").value),order:Date.now()});$("np-name").value=""});
 $("paform").addEventListener("submit",e=>{e.preventDefault();const n=$("pa-name").value.trim();if(!n)return;put("partners",{id:uid(),name:n,note:$("pa-note").value.trim(),who:$("pa-who").value,stage:"want",created:Date.now()});$("pa-name").value="";$("pa-note").value=""});
 $("sform").addEventListener("submit",e=>{e.preventDefault();const n=$("s-name").value.trim();if(!n)return;put("sellers",{id:uid(),name:n,note:$("s-note").value.trim(),who:$("s-who").value,status:"possible",created:Date.now()});$("s-name").value="";$("s-note").value=""});
 $("tform").addEventListener("submit",e=>{e.preventDefault();const t=$("t-text").value.trim();if(!t)return;put("tasks",{id:uid(),month:$("t-month").value,text:t,who:$("t-who").value,done:false,order:Date.now()});$("t-text").value=""});
 
-window.appProducts=products;
+window.CW=CW;
 start();
 }
 </script>
 
 <script type="module">
 import * as THREE from "three";
-import {STLLoader} from "three/addons/loaders/STLLoader.js";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
-const loader=new STLLoader(),cache={},T=8*Math.PI/180,views=[];
-const load=m=>cache[m]||(cache[m]=new Promise((res,rej)=>loader.load(m+".stl",g=>{straighten(g);g.computeVertexNormals();shadeCut(g);res(g)},undefined,rej)));
+import {toCreasedNormals} from "three/addons/utils/BufferGeometryUtils.js";
+const cache={},T=8*Math.PI/180,views=[];
+// Models are stored compact (m/<name>.mesh, about 6x smaller than STL): "FMS1", vertex count, face count,
+// scale, int16 xyz per vertex, uint16 (or uint32) indices. Same shapes as the STL files in the stand folder.
+function parse(buf){
+  const h=new DataView(buf);if(String.fromCharCode(...new Uint8Array(buf,0,4))!=="FMS1")throw new Error("bad model");
+  const nv=h.getUint32(4,true),nf=h.getUint32(8,true),sc=h.getFloat32(12,true),q=new Int16Array(buf,16,nv*3),pos=new Float32Array(nv*3);
+  for(let i=0;i<pos.length;i++)pos[i]=q[i]*sc;
+  const off=16+nv*6,idx=nv<65536?new Uint16Array(buf,off,nf*3):new Uint32Array(buf.slice(off),0,nf*3);
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(idx,1));
+  return g.toNonIndexed();
+}
+const load=m=>cache[m]||(cache[m]=fetch("m/"+m+".mesh").then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>{let g=parse(b);straighten(g);g=toCreasedNormals(g,35*Math.PI/180);shadeCut(g);g.computeBoundingSphere();return g})); // smooth curves, sharp corners
 // Safety net: measures the slope of the big flat top and turns the model so it runs straight front-to-back.
 // The current files are already straight, so this turns them by 0°.
 function straighten(geo){
@@ -591,34 +645,37 @@ function straighten(geo){
     const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,a=Math.hypot(nx,ny,nz)||1;if(nz/a>.95&&nz/a<.999){sx+=nx;sy+=ny}}
   if(sy)geo.rotateZ(Math.atan2(sx,sy));
 }
-// Same colour everywhere, but the inside of the cut-in logo gets the soft shadow a real engraving has,
-// so it reads from above. Finds the main top surface, then darkens faces up to 1.5 mm below it.
+// Finds the main top surface (heights measured level, with the desk tilt taken out), then marks per face:
+// cut = inside the cut-in logo (gets the soft shadow a real engraving has, so it reads from above),
+// part = where the second colour goes on a Mixed stand: the border, or on designs without a border the top 0.6 mm.
 function shadeCut(geo){
   const P=geo.attributes.position.array,n=P.length/9,s=Math.sin(T),c=Math.cos(T),lz=i=>P[i+1]*s+P[i+2]*c;
   const up=[],bins={};
   for(let f=0;f<n;f++){const i=f*9,ax=P[i+3]-P[i],ay=P[i+4]-P[i+1],az=P[i+5]-P[i+2],bx=P[i+6]-P[i],by=P[i+7]-P[i+1],bz=P[i+8]-P[i+2];
     const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,a=Math.hypot(nx,ny,nz)||1,nzl=(ny*s+nz*c)/a,z=(lz(i)+lz(i+3)+lz(i+6))/3;
     up.push([nzl,z]);if(nzl>.95){const k=Math.round(z*10);bins[k]=(bins[k]||0)+a}}
-  const top=+Object.entries(bins).sort((x,y)=>y[1]-x[1])[0][0]/10,col=new Float32Array(P.length);
-  const cut=new Uint8Array(n);
-  for(let f=0;f<n;f++){const [nzl,z]=up[f],d=top-z;cut[f]=d>.25&&d<1.5?(nzl>.95?1:2):0}
-  geo.userData.cut=cut;
+  const top=+Object.entries(bins).sort((x,y)=>y[1]-x[1])[0][0]/10;
+  const cut=new Uint8Array(n),part=new Uint8Array(n),rim=up.some(([nzl,z])=>nzl>.95&&z>top+1.5);
+  for(let f=0;f<n;f++){const [nzl,z]=up[f],d=top-z;cut[f]=d>.25&&d<1.5?(nzl>.95?1:2):0;part[f]=rim?z>top+.3:!cut[f]&&z>top-.6}
+  geo.userData={cut,part,painted:{}};
 }
-// Copy of the model for one colour: the cut is darker on light filament, lighter on black, like real light on it.
-function paint(geo,hex){
-  const g=geo.clone(),cut=geo.userData.cut,c=new THREE.Color(hex),dark=c.r*.3+c.g*.59+c.b*.11<.25;
-  const k=[1,dark?2.6:.55,dark?1.9:.7],col=new Float32Array(cut.length*9);
-  for(let f=0;f<cut.length;f++)col.fill(k[cut[f]],f*9,f*9+9);
-  g.setAttribute("color",new THREE.BufferAttribute(col,3));return g;
+// Copy of the model in one colour way: the cut is darker on light filament, lighter on black, like real light on it.
+function paint(geo,cw){
+  const u=geo.userData;if(u.painted[cw.id])return u.painted[cw.id];
+  const g=geo.clone(),body=new THREE.Color(cw.hex),acc=new THREE.Color(cw.accent||cw.hex),col=new Float32Array(u.cut.length*9);
+  const kf=c=>{const dark=c.r*.3+c.g*.59+c.b*.11<.25;return [1,dark?2.6:.55,dark?1.9:.7]},kb=kf(body),ka=kf(acc);
+  for(let f=0;f<u.cut.length;f++){const a=cw.accent&&u.part[f],c=a?acc:body,k=(a?ka:kb)[u.cut[f]];for(let j=0;j<3;j++){col[f*9+j*3]=c.r*k;col[f*9+j*3+1]=c.g*k;col[f*9+j*3+2]=c.b*k}}
+  g.setAttribute("color",new THREE.BufferAttribute(col,3));return u.painted[cw.id]=g;
 }
 const wood=new THREE.MeshStandardMaterial({color:0xc9a57a,roughness:.85});
+const cwOf=box=>window.CW?.[box.dataset.color]||{id:"white",hex:"#f0eee9"};
 function make(box){
   box.dataset.on=1;
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(renderer.domElement);
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,1,1,2000);camera.up.set(0,0,1);
   camera.position.set(0,-175,185); // straight in front, from the student's side, so FMS reads left to right
   const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,6);controls.enableDamping=true;controls.enablePan=false;
-  controls.minDistance=110;controls.maxDistance=420;controls.minPolarAngle=0.12;controls.maxPolarAngle=1.3;controls.minAzimuthAngle=-1.2;controls.maxAzimuthAngle=1.2;
+  controls.minDistance=110;controls.maxDistance=480;controls.minPolarAngle=0.12;controls.maxPolarAngle=1.3;controls.minAzimuthAngle=-1.2;controls.maxAzimuthAngle=1.2;
   controls.update();controls.saveState();
   renderer.domElement.addEventListener("dblclick",()=>controls.reset()); // double-click: back to the straight view
   scene.add(new THREE.HemisphereLight(0xffffff,0x887766,1.1));
@@ -629,13 +686,20 @@ function make(box){
   add(200,130,12,0,-32,-6);add(200,18,6,0,42,-10);add(200,16,16,0,59,-5);
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};
   const ro=new ResizeObserver(size);ro.observe(box);size();
-  renderer.setAnimationLoop(()=>{if(!box.offsetParent)return;controls.update();renderer.render(scene,camera)});
-  load(box.dataset.model).then(geo=>{g.add(new THREE.Mesh(paint(geo,box.dataset.color),new THREE.MeshStandardMaterial({color:box.dataset.color,roughness:.55,vertexColors:true})))})
-    .catch(()=>{box.insertAdjacentHTML("beforeend",'<span class="hint">Could not load the 3D model</span>')});
-  views.push({renderer,ro,controls});
+  const v={box,renderer,ro,controls,mesh:null,geo:null};
+  renderer.setAnimationLoop(()=>{if(!box.offsetParent||!box.vis)return;controls.update();renderer.render(scene,camera)});
+  load(box.dataset.model).then(geo=>{
+    v.geo=geo;v.mesh=new THREE.Mesh(paint(geo,cwOf(box)),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,vertexColors:true}));g.add(v.mesh);
+    const k=Math.max(1,Math.min(1.5,geo.boundingSphere.radius/52)); // step back for the bigger shapes
+    camera.position.set(0,-175*k,185*k);controls.update();controls.saveState();
+  }).catch(()=>{box.insertAdjacentHTML("beforeend",'<span class="hint">Could not load the 3D model</span>')});
+  box.viewer=v;views.push(v);
 }
-window.viewersShow=()=>document.querySelectorAll("#dlist .view[data-model]:not([data-on])").forEach(make);
-window.viewersReset=()=>{views.splice(0).forEach(v=>{v.renderer.setAnimationLoop(null);v.ro.disconnect();v.controls.dispose();v.renderer.dispose()})};
+// Views are only made, and only drawn, while on screen (keeps phones fast with many designs).
+const io=new IntersectionObserver(es=>es.forEach(e=>{e.target.vis=e.isIntersecting;if(e.isIntersecting&&!e.target.dataset.on)make(e.target)}),{rootMargin:"200px"});
+window.viewersShow=()=>document.querySelectorAll("#dlist .view[data-model]:not([data-seen])").forEach(b=>{b.dataset.seen=1;io.observe(b)});
+window.viewerPaint=box=>{const v=box.viewer;if(v?.mesh)v.mesh.geometry=paint(v.geo,cwOf(box))};
+window.viewersReset=()=>{io.disconnect();views.splice(0).forEach(v=>{v.renderer.setAnimationLoop(null);v.ro.disconnect();v.controls.dispose();v.renderer.dispose()})};
 if(!document.getElementById("designs").hidden)window.viewersShow();
 </script>
 </body>

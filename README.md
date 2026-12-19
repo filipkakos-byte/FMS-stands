@@ -18,3 +18,9 @@ Logins: Filip, Simon, Matúš, each with their own password (change it in the ap
 Roles and permissions are in functions/api/[[path]].js (ACCOUNTS). "edit" or "view" per area; the server enforces them.
 Forgot a password: POST /api/admin/reset {"name","password"} with header x-team-key = the TEAM_KEY secret.
 Tables (users, sessions, items) are created automatically on first request.
+
+## 3D models
+
+The Designs tab loads `public/m/<name>.mesh`, a compact copy of each `stand_*_on_desk.stl` (about 6x smaller, so phones load fast).
+To add or update a model: `python3 tools/stl2mesh.py stand_heart_on_desk.stl public/m/heart.mesh`, then add the design to `SHAPES` in `public/index.html`.
+Colours live in `CW` in the same file (Mixed colours have a body colour and an accent for the border or top layer).

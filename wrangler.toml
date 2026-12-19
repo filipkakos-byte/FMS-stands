@@ -1,0 +1,8 @@
+name = "fms-stands"
+pages_build_output_dir = "public"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fms-stands"
+database_id = "cc3ce0d9-ba80-45bc-b75e-e1e6b7de3d51"

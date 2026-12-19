@@ -1,1 +1,14 @@
-# FMS-stands
+# FMS stands team app
+
+Static page (public/) + one Cloudflare Pages Function (functions/api) + a D1 database.
+
+Deploy once (from this folder, on a computer with Node):
+1. npx wrangler login
+2. npx wrangler d1 create fms-stands        -> copy database_id into wrangler.toml
+3. npx wrangler d1 execute fms-stands --remote --file=schema.sql
+4. npx wrangler pages project create fms-stands --production-branch=main
+5. npx wrangler pages deploy
+6. npx wrangler pages secret put TEAM_KEY --project-name=fms-stands   (the team passcode)
+7. npx wrangler pages deploy   (again, so the secret is used)
+
+Opened anywhere without the API (e.g. as a file), the app saves on that device only.

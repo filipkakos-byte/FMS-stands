@@ -292,11 +292,19 @@ function list(c){const m={...Object.fromEntries((DEF[c]||[]).map(x=>[x.id,x])),.
 function get(c,id){return list(c).find(x=>x.id===id)}
 // Colours every design comes in. Mixed = filament swap while printing: body colour + accent
 // (the accent is the border, or the top layer on designs without a border).
-const CW={white:{name:"White",group:"White",hex:"#f0eee9"},black:{name:"Black",group:"Black",hex:"#26262a"},pink:{name:"Pink",group:"Pink",hex:"#f582b9"},
-  bw:{name:"Black + white",group:"Mixed",hex:"#26262a",accent:"#f0eee9"}};
+// part: border | floor (main top surface) | floorborder | top (top 1 mm, designs without a border) | auto (border, else top).
+// only: the mix is made for these designs. Cut-in logos and eyes always keep the body colour.
+const W="#f0eee9",B="#26262a",P="#f582b9",mix=(name,only,hex,accent,part)=>({name,group:"Mixed",hex,accent,part,only:only&&[only]});
+const CW={white:{name:"White",group:"White",hex:W},black:{name:"Black",group:"Black",hex:B},pink:{name:"Pink",group:"Pink",hex:P},
+  pinkrim:mix("Pink rim","rim",B,P,"border"),sweetheart:mix("Sweetheart","heart",P,W,"border"),darkheart:mix("Dark heart","heart",P,B,"floorborder"),
+  kitty:mix("Kitty","cat",B,P,"floor"),pinkstar:mix("Pink star","star",B,P,"floorborder"),blush:mix("Blush flower","pink",P,W,"floorborder"),
+  pinklogo:mix("Pink logo","flat",P,W,"top"),sunrise:mix("Sunrise","sun",W,P,"top"),
+  bw:mix("Two-tone",null,B,W,"auto")};
 Object.entries(CW).forEach(([k,v])=>v.id=k);
 const CWL=Object.keys(CW),GROUPS=["White","Black","Pink","Mixed"];
-const swatchBg=c=>c.accent?`radial-gradient(circle,${c.hex} 52%,${c.accent} 54%)`:c.hex;
+const swatchBg=c=>{if(!c.accent)return c.hex;const mid=["floor","floorborder","top"].includes(c.part)?c.accent:c.hex,ring=["border","floorborder","auto"].includes(c.part)?c.accent:c.hex;return `radial-gradient(circle,${mid} 52%,${ring} 54%)`};
+const cwsFor=sid=>CWL.filter(k=>!CW[k].only||CW[k].only.includes(sid));
+const PRINT={flat:"34 g · 1 h 22",sun:"36 g · 1 h 32",rim:"51 g · 2 h 11",pink:"47 g · 2 h 06",cat:"51 g · 2 h 15",star:"59 g · 2 h 31",heart:"72 g · 3 h 05"};
 const dot=c=>`<span class="dot" style="background:${swatchBg(c)}"></span>`;
 // The "products" collection holds the designs (shapes). Ids flat, rim and pink are kept from the first
 // version so saved prices, stock and orders still match: rim = Round with border, pink = Flower.
@@ -326,7 +334,7 @@ const vname=v=>{const [s,c]=parseV(v);return sname(s)+(CW[c]?" · "+CW[c].name:"
 function stockOf(v){const [s,c]=parseV(v),it=get("stock",vid(s,c));if(it)return num(it.qty);return c===legacyCw(s)?num(get("products",s)?.stock):0}
 let dfilter="All";const pick={};try{dfilter=localStorage.getItem("fms-dfilter")||"All"}catch{}
 // Colour a design card shows: the filter's colour, else the dot picked on that card, else the design's own colour.
-function shownCw(s){const p=pick[s.id];if(dfilter!=="All")return p&&CW[p]?.group===dfilter?p:CWL.find(k=>CW[k].group===dfilter);return p||s.def}
+function shownCw(s){const ok=cwsFor(s.id),p=ok.includes(pick[s.id])?pick[s.id]:null;if(dfilter!=="All")return p&&CW[p].group===dfilter?p:ok.find(k=>CW[k].group===dfilter);return p||s.def}
 const setStock=(v,q)=>{const [s,c]=parseV(v);put("stock",{id:vid(s,c),qty:Math.max(0,Math.round(q))})};
 const cost=()=>num(get("settings","main")?.cost??1);
 const OPTS=[["f0.5","fixed",0.5],["f1","fixed",1],["p10","pct",10],["p20","pct",20],["p25","pct",25]];
@@ -433,15 +441,15 @@ function render(){
   const comms=os.reduce((s,o)=>s+orderComm(o),0);
   const vOf=o=>vid(...parseV(o.product));
   const soldOf=v=>os.filter(o=>vOf(o)===v).reduce((s,o)=>s+num(o.qty),0);
-  const stock=ss.reduce((t,s)=>t+CWL.reduce((u,cw)=>u+stockOf(vid(s.id,cw)),0),0);
+  const stock=ss.reduce((t,s)=>t+cwsFor(s.id).reduce((u,cw)=>u+stockOf(vid(s.id,cw)),0),0);
   const profit=rev-sold*c-comms;
   const joined=list("partners").filter(p=>p.stage==="joined").length;
   $("kpis").innerHTML=[[sold,"stands sold"],[eur(rev),"money in"],[eur(profit),"profit"],[eur(profit/3),"each of us"],[stock,"in stock"],[eur(unpaid),"not paid yet"],[joined,"partners joined"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
 
   // orders form selects (keep current choice)
   const keep=(sel,html)=>{const v=sel.value;sel.innerHTML=html;if([...sel.options].some(o=>o.value===v))sel.value=v};
-  const shapeOpts=ss.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""),cwOpts=CWL.map(k=>`<option value="${k}">${CW[k].name}</option>`).join("");
-  keep($("o-shape"),shapeOpts);keep($("o-color"),cwOpts);
+  const shapeOpts=ss.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""),cwOptsFor=sid=>cwsFor(sid).map(k=>`<option value="${k}">${CW[k].name}</option>`).join("");
+  keep($("o-shape"),shapeOpts);keep($("o-color"),cwOptsFor($("o-shape").value));
   const partnerNames=[...new Set(sellerNames().concat(list("partners").filter(p=>p.stage==="joined").map(p=>p.name)))];
   keep($("o-seller"),PEOPLE.concat(partnerNames).map(n=>`<option>${esc(n)}</option>`).join(""));
   if(me&&$("o-seller").dataset.set==="1"){$("o-seller").value=me.name;$("o-seller").dataset.set="2"}
@@ -461,11 +469,11 @@ function render(){
   ss.forEach(s=>{const card=$("dlist").querySelector(`[data-sid="${CSS.escape(s.id)}"]`);if(!card)return;
     const cw=shownCw(s),v=vid(s.id,cw),view=card.querySelector(".view[data-model]");
     if(view&&view.dataset.color!==cw){view.dataset.color=cw;window.viewerPaint?.(view)}
-    const opts=CWL.filter(k=>dfilter==="All"||CW[k].group===dfilter),all=CWL.reduce((t,k)=>t+stockOf(vid(s.id,k)),0);
+    const opts=cwsFor(s.id).filter(k=>dfilter==="All"||CW[k].group===dfilter),all=cwsFor(s.id).reduce((t,k)=>t+stockOf(vid(s.id,k)),0);
     card.querySelector(".dinfo").innerHTML=`<h3>${esc(s.name)}<small>${eur(priceOf(s.id,cw))}</small></h3>
       <div class="sws">${opts.map(k=>`<button type="button" class="sw" data-sw="${esc(s.id)}" data-cw="${k}" aria-pressed="${k===cw}" aria-label="${CW[k].name}" title="${CW[k].name}" style="background:${swatchBg(CW[k])}"></button>`).join("")}<span class="cwn">${CW[cw].name}</span></div>
       ${s.facts.length?`<ul>${s.facts.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
-      <div class="facts"><span><b>${stockOf(v)}</b> in stock</span><span><b>${soldOf(v)}</b> sold</span><span><b>${all}</b> in stock, all colours</span></div>`});
+      <div class="facts"><span><b>${stockOf(v)}</b> in stock</span><span><b>${soldOf(v)}</b> sold</span><span><b>${all}</b> in stock, all colours</span>${PRINT[s.id]?`<span>${PRINT[s.id]}</span>`:""}</div>`});
   if(!$("designs").hidden)window.viewersShow?.();
 
   // pricing
@@ -473,17 +481,19 @@ function render(){
   $("ptab").innerHTML=`<table class="ptab"><thead><tr><th>Design</th><th>Design price</th>${GROUPS.map(g=>`<th class="n">${dot(CW[CWL.find(k=>CW[k].group===g)])}${g}</th>`).join("")}<th class="n">Sold</th><th></th></tr></thead><tbody>
     ${ss.map(s=>{const mine=os.filter(o=>parseV(o.product)[0]===s.id),n=mine.reduce((t,o)=>t+num(o.qty),0),m=mine.reduce((t,o)=>t+num(o.total),0);
       return `<tr><td><b>${esc(s.name)}</b></td><td><div class="price">€<input type="number" min="0" step="0.5" value="${Math.max(0,basePrice(s))}" data-base="${esc(s.id)}" aria-label="Price of ${esc(s.name)}" inputmode="decimal"></div></td>
-      ${GROUPS.map(g=>{const k=CWL.find(x=>CW[x].group===g),pr=priceOf(s.id,k);return `<td class="n"><b>${eur(pr)}</b><small style="${pr-c<=0?"color:var(--bad)":""}">profit ${eur(pr-c)}</small></td>`}).join("")}
+      ${GROUPS.map(g=>{const k=cwsFor(s.id).find(x=>CW[x].group===g),pr=priceOf(s.id,k);return `<td class="n"><b>${eur(pr)}</b><small style="${pr-c<=0?"color:var(--bad)":""}">profit ${eur(pr-c)}</small></td>`}).join("")}
       <td class="n">${n}<small>${eur(m)}</small></td><td>${s.builtin?"":`<button class="x" data-delp="${esc(s.id)}" aria-label="Delete design">✕</button>`}</td></tr>`}).join("")}
     <tr class="xrow"><td>Colour extra</td><td></td>${GROUPS.map(g=>`<td class="n"><span class="xin">+€<input type="number" min="0" step="0.5" value="${extra(g)}" data-extra="${g}" aria-label="${g} extra" inputmode="decimal"></span></td>`).join("")}<td></td><td></td></tr>
     </tbody></table>`;
 
   // stock: one row per design, one column per colour
-  keep($("pr-shape"),shapeOpts);keep($("pr-color"),cwOpts);
-  const colTot=CWL.map(k=>ss.reduce((t,s)=>t+stockOf(vid(s.id,k)),0));
-  $("smx").innerHTML=`<table class="mx"><thead><tr><th>Design</th>${CWL.map(k=>`<th>${dot(CW[k])}${CW[k].name}</th>`).join("")}<th>Total</th></tr></thead><tbody>
-    ${ss.map(s=>{const q=CWL.map(k=>stockOf(vid(s.id,k)));return `<tr><td><b>${esc(s.name)}</b></td>${q.map((n,i)=>`<td><input type="number" min="0" value="${n}" class="${n?"":"zero"}" data-stk="${esc(vid(s.id,CWL[i]))}" aria-label="${esc(s.name)}, ${CW[CWL[i]].name}" inputmode="numeric"></td>`).join("")}<td><b>${q.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join("")}
-    <tr class="tot"><td>Total</td>${colTot.map(n=>`<td>${n}</td>`).join("")}<td>${stock}</td></tr></tbody></table>`;
+  keep($("pr-shape"),shapeOpts);keep($("pr-color"),cwOptsFor($("pr-shape").value));
+  const GCOLS=["white","black","pink","bw"],scell=(s,k)=>{const v=vid(s.id,k),n=stockOf(v);return `<td><input type="number" min="0" value="${n}" class="${n?"":"zero"}" data-stk="${esc(v)}" aria-label="${esc(s.name)}, ${CW[k].name}" inputmode="numeric"></td>`};
+  const mixes=ss.flatMap(s=>cwsFor(s.id).filter(k=>CW[k].only).map(k=>[s,k]));
+  $("smx").innerHTML=`<table class="mx"><thead><tr><th>Design</th>${GCOLS.map(k=>`<th>${dot(CW[k])}${CW[k].name}</th>`).join("")}</tr></thead><tbody>
+    ${ss.map(s=>`<tr><td><b>${esc(s.name)}</b></td>${GCOLS.map(k=>scell(s,k)).join("")}</tr>`).join("")}</tbody></table>
+    ${mixes.length?`<h3 style="margin-top:22px">Mixes</h3><table class="mx"><tbody>${mixes.map(([s,k])=>`<tr><td>${dot(CW[k])}<b>${CW[k].name}</b> <span style="color:var(--mute)">${esc(s.name)}</span></td>${scell(s,k)}</tr>`).join("")}</tbody></table>`:""}
+    <p style="margin:14px 0 0;font-weight:700">Total: ${stock}</p>`;
   const prs=list("prints").sort((a,b)=>(b.created||0)-(a.created||0));
   $("prlog").innerHTML=prs.length?`<table><thead><tr><th>Date</th><th>Design</th><th class="n">Printed</th><th>Logged by</th><th></th></tr></thead><tbody>${prs.map(x=>`<tr><td>${esc(x.date)}</td><td>${CW[parseV(x.product)[1]]?dot(CW[parseV(x.product)[1]]):""}${esc(get("products",parseV(x.product)[0])?vname(x.product):x.productName||"?")}</td><td class="n">${esc(x.qty)}</td><td>${x.editedBy?pill(x.editedBy):""}</td><td><button class="x" data-delpr="${esc(x.id)}" aria-label="Delete">✕</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No prints logged yet.</p>`;
 
@@ -570,7 +580,8 @@ addEventListener("scroll",e=>{if(openDD&&!openDD.m.contains(e.target))closeDD()}
 function autoTotal(){if(get("products",$("o-shape").value))$("o-total").value=priceOf($("o-shape").value,$("o-color").value)*Math.max(1,num($("o-qty").value))}
 
 // ---- events ----
-["o-shape","o-color"].forEach(i=>$(i).addEventListener("change",()=>{delete $("o-total").dataset.touched;autoTotal()}));
+["o-shape","o-color"].forEach(i=>$(i).addEventListener("change",()=>{delete $("o-total").dataset.touched;render();autoTotal()}));
+$("pr-shape").addEventListener("change",()=>render());
 $("o-qty").addEventListener("input",()=>{if(!$("o-total").dataset.touched)autoTotal()});
 $("o-total").addEventListener("input",()=>$("o-total").dataset.touched=1);
 $("oform").addEventListener("submit",e=>{e.preventDefault();
@@ -655,16 +666,19 @@ function shadeCut(geo){
     const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,a=Math.hypot(nx,ny,nz)||1,nzl=(ny*s+nz*c)/a,z=(lz(i)+lz(i+3)+lz(i+6))/3;
     up.push([nzl,z]);if(nzl>.95){const k=Math.round(z*10);bins[k]=(bins[k]||0)+a}}
   const top=+Object.entries(bins).sort((x,y)=>y[1]-x[1])[0][0]/10;
-  const cut=new Uint8Array(n),part=new Uint8Array(n),rim=up.some(([nzl,z])=>nzl>.95&&z>top+1.5);
-  for(let f=0;f<n;f++){const [nzl,z]=up[f],d=top-z;cut[f]=d>.25&&d<1.5?(nzl>.95?1:2):0;part[f]=rim?z>top+.3:!cut[f]&&z>top-.6}
-  geo.userData={cut,part,painted:{}};
+  const cut=new Uint8Array(n),cls=new Uint8Array(n),rim=up.some(([nzl,z])=>nzl>.95&&z>top+1.5);
+  // cls bits: 1 border, 2 floor (main top surface), 4 top 1 mm layer
+  for(let f=0;f<n;f++){const [nzl,z]=up[f],d=top-z;cut[f]=d>.25&&d<1.6?(nzl>.95?1:2):0;
+    cls[f]=(rim&&z>top+.3?1:0)|(!cut[f]&&nzl>.95&&Math.abs(d)<.3?2:0)|(!cut[f]&&z>top-1?4:0)}
+  geo.userData={cut,cls,rim,painted:{}};
 }
 // Copy of the model in one colour way: the cut is darker on light filament, lighter on black, like real light on it.
 function paint(geo,cw){
   const u=geo.userData;if(u.painted[cw.id])return u.painted[cw.id];
   const g=geo.clone(),body=new THREE.Color(cw.hex),acc=new THREE.Color(cw.accent||cw.hex),col=new Float32Array(u.cut.length*9);
   const kf=c=>{const dark=c.r*.3+c.g*.59+c.b*.11<.25;return [1,dark?2.6:.55,dark?1.9:.7]},kb=kf(body),ka=kf(acc);
-  for(let f=0;f<u.cut.length;f++){const a=cw.accent&&u.part[f],c=a?acc:body,k=(a?ka:kb)[u.cut[f]];for(let j=0;j<3;j++){col[f*9+j*3]=c.r*k;col[f*9+j*3+1]=c.g*k;col[f*9+j*3+2]=c.b*k}}
+  const part=cw.part==="auto"?(u.rim?"border":"top"):cw.part,mask={border:1,floor:2,floorborder:3,top:4}[part]||0;
+  for(let f=0;f<u.cut.length;f++){const a=cw.accent&&(u.cls[f]&mask),c=a?acc:body,k=(a?ka:kb)[u.cut[f]];for(let j=0;j<3;j++){col[f*9+j*3]=c.r*k;col[f*9+j*3+1]=c.g*k;col[f*9+j*3+2]=c.b*k}}
   g.setAttribute("color",new THREE.BufferAttribute(col,3));return u.painted[cw.id]=g;
 }
 const wood=new THREE.MeshStandardMaterial({color:0xc9a57a,roughness:.85});

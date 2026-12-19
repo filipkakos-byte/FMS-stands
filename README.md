@@ -12,3 +12,9 @@ Deploy once (from this folder, on a computer with Node):
 7. npx wrangler pages deploy   (again, so the secret is used)
 
 Opened anywhere without the API (e.g. as a file), the app saves on that device only.
+
+## Accounts
+Logins: Filip, Simon, Matúš, each with their own password (change it in the app: Change password).
+Roles and permissions are in functions/api/[[path]].js (ACCOUNTS). "edit" or "view" per area; the server enforces them.
+Forgot a password: POST /api/admin/reset {"name","password"} with header x-team-key = the TEAM_KEY secret.
+Tables (users, sessions, items) are created automatically on first request.

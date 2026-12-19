@@ -261,8 +261,8 @@ const DEF={
   sellers:[],
   prints:[],
   products:[
-    {id:"flat",name:"Flat stand",price:2,stock:0,model:"plain",color:"#f2f2ee",order:1},
-    {id:"rim",name:"Stand with border",price:2,stock:0,model:"rim",color:"#222222",order:2},
+    {id:"flat",name:"Flat stand",price:2,stock:0,model:"plain",color:"#f0eee9",order:1},
+    {id:"rim",name:"Stand with border",price:2,stock:0,model:"rim",color:"#26262a",order:2},
     {id:"pink",name:"Pink edition",price:5,stock:0,model:"pink",color:"#f582b9",order:3}],
   partners:[{id:"frederico",name:"Frederico",note:"Promotion on school socials",who:"Simon",stage:"want",created:1}],
   tasks:[
@@ -285,7 +285,7 @@ const pill=w=>`<span class="pill ${cls(w)}">${esc(w)}</span>`;
 function list(c){const m={...Object.fromEntries((DEF[c]||[]).map(x=>[x.id,x])),...S[c]};return Object.values(m).filter(x=>!x.deleted)}
 function get(c,id){return list(c).find(x=>x.id===id)}
 // Flat and border moved from orange to white and black (the filaments we have). Older saved data still says orange.
-const RECOLOR={flat:"#f2f2ee",rim:"#222222"};
+const RECOLOR={flat:"#f0eee9",rim:"#26262a"};
 const products=()=>list("products").map(p=>RECOLOR[p.id]&&(!p.color||p.color==="#e2701f")?{...p,color:RECOLOR[p.id]}:p).sort((a,b)=>(a.order||9)-(b.order||9));
 const cost=()=>num(get("settings","main")?.cost??1);
 const OPTS=[["f0.5","fixed",0.5],["f1","fixed",1],["p10","pct",10],["p20","pct",20],["p25","pct",25]];
@@ -296,7 +296,7 @@ const DESIGNS={
   plain:["Round, 98 mm across","Flat top, no border","8° wedge levels the tilted desk","Hook drops into the pen groove","FMS logo cut into the top"],
   rim:["Round, 98 mm across","4 mm border so bottles can't slip off","8° wedge levels the tilted desk","Hook drops into the pen groove","FMS logo cut into the top"],
   pink:["Flower-shaped wavy edge","Heart and FMS cut into the top","8° wedge levels the tilted desk","Hook drops into the pen groove"]};
-const COLORS={"#e2701f":"Orange","#f582b9":"Pink","#f48fb1":"Pink","#f2f2ee":"White","#222222":"Black"};
+const COLORS={"#e2701f":"Orange","#f582b9":"Pink","#f48fb1":"Pink","#f0eee9":"White","#26262a":"Black","#f2f2ee":"White","#222222":"Black"};
 const SST=[["possible","Possible"],["asked","Asked"],["in","Selling for us"],["no","Said no"]];
 const sellerNames=()=>list("sellers").filter(x=>x.status==="in").map(x=>x.name);
 

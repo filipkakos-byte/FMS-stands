@@ -520,8 +520,8 @@ import {STLLoader} from "three/addons/loaders/STLLoader.js";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 const loader=new STLLoader(),cache={},T=8*Math.PI/180,views=[];
 const load=m=>cache[m]||(cache[m]=new Promise((res,rej)=>loader.load(m+".stl",g=>{straighten(g);g.computeVertexNormals();shadeCut(g);res(g)},undefined,rej)));
-// The model files come turned about 8° sideways (a side effect of how they were exported),
-// which made FMS look crooked. Find the big flat top, and turn the model so its slope runs straight front-to-back.
+// Safety net: measures the slope of the big flat top and turns the model so it runs straight front-to-back.
+// The current files are already straight, so this turns them by 0°.
 function straighten(geo){
   const P=geo.attributes.position.array;let sx=0,sy=0;
   for(let i=0;i<P.length;i+=9){const ax=P[i+3]-P[i],ay=P[i+4]-P[i+1],az=P[i+5]-P[i+2],bx=P[i+6]-P[i],by=P[i+7]-P[i+1],bz=P[i+8]-P[i+2];

@@ -150,7 +150,7 @@ section.ro form,section.ro .row button,section.ro input,section.ro select,sectio
   <section id="partners" role="tabpanel" hidden>
     <h2>Partners</h2>
     <p class="sub">People and places we want to work with.</p>
-    <div class="note"><b>Commission not decided.</b> Idea: a partner who sells a stand gets €1 per stand.</div>
+    <div class="note">Friends who sell stands for commission are under <a href="#team">Team → Sales partners</a>.</div>
     <form class="card form" id="paform" style="margin-bottom:14px">
       <label>Name<input id="pa-name" required placeholder="e.g. Frederico (school socials)"></label>
       <label>Note<input id="pa-note" placeholder="What we want from them"></label>
@@ -176,6 +176,17 @@ section.ro form,section.ro .row button,section.ro input,section.ro select,sectio
     <h2>Team</h2>
     <p class="sub">All three of us sell to friends in person. Each person also owns one part.</p>
     <div class="grid" id="people"></div>
+
+    <h2 style="margin-top:40px">Sales partners</h2>
+    <p class="sub">Friends who sell stands for us and get a commission. Not decided yet: vote below, then set it to Decided.</p>
+    <div class="card" id="comm"></div>
+    <form class="card form" id="sform" style="margin:14px 0">
+      <label>Name<input id="s-name" required placeholder="e.g. Jakub from 2.B"></label>
+      <label>Note<input id="s-note" placeholder="Class, contact, why them"></label>
+      <label>Who asks them<select id="s-who"></select></label>
+      <button class="go">Add possible partner</button>
+    </form>
+    <div class="card"><div class="scroll" id="slist"></div></div>
   </section>
 </main>
 
@@ -195,7 +206,8 @@ const ROLES=[["Filip","Maker + money",["Design, printing, stock","New products",
 const MONTHS=["December (break)","January","February (launch)","March","Later"];
 const STAGES=[["want","Want to ask"],["asked","Asked"],["joined","Joined us"]];
 const DEF={
-  settings:[{id:"main",cost:1}],
+  settings:[{id:"main",cost:1},{id:"commission",type:"fixed",value:1,status:"Not decided",votes:{}}],
+  sellers:[],
   products:[
     {id:"flat",name:"Flat stand",price:2,stock:0,model:"plain",color:"#e2701f",order:1},
     {id:"rim",name:"Stand with border",price:2,stock:0,model:"rim",color:"#e2701f",order:2},
@@ -222,6 +234,12 @@ function list(c){const m={...Object.fromEntries((DEF[c]||[]).map(x=>[x.id,x])),.
 function get(c,id){return list(c).find(x=>x.id===id)}
 const products=()=>list("products").sort((a,b)=>(a.order||9)-(b.order||9));
 const cost=()=>num(get("settings","main")?.cost??1);
+const OPTS=[["f0.5","fixed",0.5],["f1","fixed",1],["p10","pct",10],["p20","pct",20],["p25","pct",25]];
+const optLabel=(t,v)=>t==="pct"?`${v}% of price`:`${eur(v)} per stand`;
+const commRule=()=>get("settings","commission")||{type:"fixed",value:1,votes:{}};
+const commFor=(price,r=commRule())=>Math.round((r.type==="pct"?price*num(r.value)/100:num(r.value))*100)/100;
+const SST=[["possible","Possible"],["asked","Asked"],["in","Selling for us"],["no","Said no"]];
+const sellerNames=()=>list("sellers").filter(x=>x.status==="in").map(x=>x.name);
 
 // ---- storage: Cloudflare API when served there, else this browser only ----
 const LS="fms-stands-v1";
@@ -254,7 +272,7 @@ function failed(e){
 }
 const can=c=>mode==="local"||me?.perms?.[c]==="edit";
 function gate(){ // read-only look for sections you can't edit (server checks too)
-  [["orders","orders"],["products","products"],["partners","partners"],["plan","tasks"]].forEach(([s,c])=>$(s).classList.toggle("ro",!can(c)));
+  [["orders","orders"],["products","products"],["partners","partners"],["plan","tasks"],["team","sellers"]].forEach(([s,c])=>$(s).classList.toggle("ro",!can(c)));
 }
 function openApp(){
   $("login").hidden=true;$("app").hidden=false;
@@ -315,14 +333,17 @@ function render(){
   const ps=products(),os=list("orders").sort((a,b)=>(b.created||0)-(a.created||0)),c=cost();
   const sold=os.reduce((s,o)=>s+num(o.qty),0),rev=os.reduce((s,o)=>s+num(o.total),0);
   const unpaid=os.filter(o=>!o.paid).reduce((s,o)=>s+num(o.total),0);
-  const profit=rev-sold*c,stock=ps.reduce((s,p)=>s+num(p.stock),0);
+  const sellerSet=new Set(list("sellers").map(x=>x.name));
+  const orderComm=o=>sellerSet.has(o.seller)?commFor(num(o.total)/Math.max(1,num(o.qty)))*num(o.qty):0;
+  const comms=os.reduce((s,o)=>s+orderComm(o),0);
+  const profit=rev-sold*c-comms,stock=ps.reduce((s,p)=>s+num(p.stock),0);
   const joined=list("partners").filter(p=>p.stage==="joined").length;
   $("kpis").innerHTML=[[sold,"stands sold"],[eur(rev),"money in"],[eur(profit),"profit"],[eur(profit/3),"each of us"],[stock,"in stock"],[eur(unpaid),"not paid yet"],[joined,"partners joined"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
 
   // orders form selects (keep current choice)
   const keep=(sel,html)=>{const v=sel.value;sel.innerHTML=html;if([...sel.options].some(o=>o.value===v))sel.value=v};
   keep($("o-prod"),ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${eur(num(p.price))})</option>`).join(""));
-  const partnerNames=list("partners").filter(p=>p.stage==="joined").map(p=>p.name);
+  const partnerNames=[...new Set(sellerNames().concat(list("partners").filter(p=>p.stage==="joined").map(p=>p.name)))];
   keep($("o-seller"),PEOPLE.concat(partnerNames).map(n=>`<option>${esc(n)}</option>`).join(""));
   if(me&&$("o-seller").dataset.set==="1"){$("o-seller").value=me.name;$("o-seller").dataset.set="2"}
   if(!$("o-total").dataset.touched)autoTotal();
@@ -355,6 +376,30 @@ function render(){
     return `<div class="card"><h3>${m}</h3><div class="prog"><i style="width:${d/t.length*100}%"></i></div><small style="color:var(--mute)">${d} of ${t.length} done</small>${t.map(x=>`<div class="task ${x.done?"done":""}"><input type="checkbox" data-done="${esc(x.id)}" ${x.done?"checked":""} aria-label="Done"><span>${esc(x.text)}</span><select data-who="${esc(x.id)}" aria-label="Who">${whoOpts(x.who)}</select><button class="x" data-delt="${esc(x.id)}" aria-label="Delete task">✕</button></div>`).join("")}</div>`}).join("");
 
   $("people").innerHTML=ROLES.map(([n,r,o])=>{const mine=ts.filter(t=>t.who===n&&!t.done).length;return `<div class="card"><h3>${pill(n)}</h3><b style="font-size:20px">${r}</b><ul>${o.map(x=>`<li>${x}</li>`).join("")}</ul><small style="color:var(--mute)">${mine} open tasks</small></div>`}).join("");
+
+  // commission decision
+  const r=commRule(),votes=r.votes||{},ups=[...new Set(ps.map(p=>num(p.price)))].sort((a,b)=>a-b);
+  const cell=(t,v,pr)=>{const cm=commFor(pr,{type:t,value:v}),left=pr-c-cm;return `<td class="n" style="${left<=0?"color:var(--bad);font-weight:700":""}">${eur(left/3)}<br><small style="color:var(--mute)">partner ${eur(cm)}</small></td>`};
+  const isCur=(t,v)=>r.type===t&&num(r.value)===num(v);
+  const rows=OPTS.slice();if(!OPTS.some(([,t,v])=>isCur(t,v)))rows.push(["custom",r.type,num(r.value)]);
+  $("comm").innerHTML=`<h3>Commission rule</h3>
+    <div class="form" style="margin-bottom:10px">
+      <label>Type<select id="c-type"><option value="fixed" ${r.type==="fixed"?"selected":""}>€ per stand</option><option value="pct" ${r.type==="pct"?"selected":""}>% of price</option></select></label>
+      <label>${r.type==="pct"?"Percent":"Euro per stand"}<input id="c-val" type="number" min="0" step="${r.type==="pct"?1:0.1}" value="${num(r.value)}" inputmode="decimal"></label>
+      <label>Status<select id="c-status">${["Not decided","Decided"].map(x=>`<option ${r.status===x?"selected":""}>${x}</option>`).join("")}</select></label>
+    </div>
+    <p class="math" style="margin:0 0 12px">Each cell: what each of us keeps per stand after the ${eur(c)} cost and the partner's cut. Red = we lose money.</p>
+    <div class="scroll"><table><thead><tr><th>Option</th>${ups.map(u=>`<th class="n">At ${eur(u)}</th>`).join("")}<th>Votes</th><th></th></tr></thead><tbody>
+    ${rows.map(([k,t,v])=>{const who=Object.entries(votes).filter(([,o])=>o===k).map(([n])=>n);return `<tr style="${isCur(t,v)?"background:color-mix(in srgb,var(--acc) 16%,transparent)":""}"><td><b>${optLabel(t,v)}</b>${isCur(t,v)?'<br><small style="color:var(--acc2);font-weight:600">current rule</small>':""}</td>${ups.map(u=>cell(t,v,u)).join("")}<td>${who.map(pill).join(" ")||'<small style="color:var(--mute)">none</small>'}</td><td style="white-space:nowrap">${me?`<button class="sm ${votes[me.name]===k?"on":""}" data-vote="${k}">My vote</button> `:""}<button class="sm" data-use="${t}:${v}">Use</button></td></tr>`}).join("")}
+    </tbody></table></div>
+    <p class="math">How we decide: each of us votes. When 2 of 3 agree, press Use on that option and set Status to Decided. The partner's commission is taken off our profit at the top.</p>`;
+
+  // sales partners list
+  keep($("s-who"),PEOPLE.map(n=>`<option>${esc(n)}</option>`).join(""));
+  const ss=list("sellers").sort((a,b)=>(a.created||0)-(b.created||0));
+  $("slist").innerHTML=ss.length?`<table><thead><tr><th>Name</th><th>Note</th><th>Asks</th><th>Status</th><th class="n">Sold</th><th class="n">Earned</th><th></th></tr></thead><tbody>${ss.map(x=>{const mine=os.filter(o=>o.seller===x.name);const n=mine.reduce((s,o)=>s+num(o.qty),0),e=mine.reduce((s,o)=>s+orderComm(o),0);
+    return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.note)}</td><td>${x.who?pill(x.who):""}</td><td><select data-sst="${esc(x.id)}" aria-label="Status">${SST.map(([k,l])=>`<option value="${k}" ${x.status===k?"selected":""}>${l}</option>`).join("")}</select></td><td class="n">${n}</td><td class="n">${eur(e)}</td><td><button class="x" data-dels="${esc(x.id)}" aria-label="Delete">✕</button></td></tr>`}).join("")}</tbody></table>
+    <p class="math">Set a partner to "Selling for us" and they show up in "Sold by" when adding an order.</p>`:`<p class="empty">No possible partners yet. Add friends who could sell for us above.</p>`;
 }
 function autoTotal(){const p=get("products",$("o-prod").value);if(p)$("o-total").value=num(p.price)*Math.max(1,num($("o-qty").value))}
 
@@ -377,12 +422,17 @@ document.addEventListener("change",e=>{const d=e.target.dataset;
   if(d.stock){const p=get("products",d.stock);if(p)put("products",{...p,stock:Math.max(0,Math.round(num(e.target.value)))})}
   if(d.done){const t=get("tasks",d.done);if(t)put("tasks",{...t,done:e.target.checked})}
   if(d.who){const t=get("tasks",d.who);if(t)put("tasks",{...t,who:e.target.value})}
+  if(d.sst){const x=get("sellers",d.sst);if(x)put("sellers",{...x,status:e.target.value})}
+  if(["c-type","c-val","c-status"].includes(e.target.id)){const r=commRule();put("settings",{...r,id:"commission",type:$("c-type").value,value:Math.max(0,num($("c-val").value)),status:$("c-status").value})}
   if(e.target.id==="cost")put("settings",{...(get("settings","main")||{id:"main"}),cost:Math.max(0,num(e.target.value))});
 });
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.st){const p=get("products",d.st);if(p)put("products",{...p,stock:Math.max(0,num(p.stock)+num(d.d))})}
   if(d.delo){const o=get("orders",d.delo);if(!o)return;const p=get("products",o.product);del("orders",o.id);if(p)put("products",{...p,stock:num(p.stock)+num(o.qty)});
     toast("Order deleted, stock put back",()=>{put("orders",o);const q=get("products",o.product);if(q)put("products",{...q,stock:Math.max(0,num(q.stock)-num(o.qty))})})}
+  if(d.vote&&me){const r=commRule();put("settings",{...r,id:"commission",votes:{...(r.votes||{}),[me.name]:d.vote}})}
+  if(d.use){const [t,v]=d.use.split(":");const r=commRule();put("settings",{...r,id:"commission",type:t,value:num(v)})}
+  if(d.dels){const x=get("sellers",d.dels);if(x){del("sellers",x.id);toast("Partner deleted",()=>put("sellers",{...x,deleted:false}))}}
   if(d.mv){const p=get("partners",d.mv);if(p)put("partners",{...p,stage:d.to})}
   if(d.delpa){const p=get("partners",d.delpa);if(p){del("partners",p.id);toast("Partner deleted",()=>put("partners",{...p,deleted:false}))}}
   if(d.delt){const t=get("tasks",d.delt);if(t){del("tasks",t.id);toast("Task deleted",()=>put("tasks",{...t,deleted:false}))}}
@@ -391,6 +441,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 });
 $("pform").addEventListener("submit",e=>{e.preventDefault();const n=$("np-name").value.trim();if(!n)return;put("products",{id:uid(),name:n,price:num($("np-price").value),stock:0,order:Date.now()});$("np-name").value=""});
 $("paform").addEventListener("submit",e=>{e.preventDefault();const n=$("pa-name").value.trim();if(!n)return;put("partners",{id:uid(),name:n,note:$("pa-note").value.trim(),who:$("pa-who").value,stage:"want",created:Date.now()});$("pa-name").value="";$("pa-note").value=""});
+$("sform").addEventListener("submit",e=>{e.preventDefault();const n=$("s-name").value.trim();if(!n)return;put("sellers",{id:uid(),name:n,note:$("s-note").value.trim(),who:$("s-who").value,status:"possible",created:Date.now()});$("s-name").value="";$("s-note").value=""});
 $("tform").addEventListener("submit",e=>{e.preventDefault();const t=$("t-text").value.trim();if(!t)return;put("tasks",{id:uid(),month:$("t-month").value,text:t,who:$("t-who").value,done:false,order:Date.now()});$("t-text").value=""});
 
 window.appProducts=products;

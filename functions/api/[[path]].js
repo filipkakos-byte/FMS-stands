@@ -6,7 +6,7 @@
 // Rescue:  POST /api/admin/reset {name, password} with header x-team-key = TEAM_KEY secret
 // Tables are created on first use (users, sessions, items).
 
-const COLS = ["products", "orders", "partners", "tasks", "settings"];
+const COLS = ["products", "orders", "partners", "tasks", "settings", "sellers"];
 const EDIT_ALL = Object.fromEntries(COLS.map((c) => [c, "edit"]));
 
 // Who can do what. "edit" = add/change/delete, "view" = read only.

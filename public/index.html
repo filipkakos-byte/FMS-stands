@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FMS stands</title>
-<meta name="claude:search" content="A small team app for making and selling 3D-printed desk stands: an overview of sales and money, an order log that updates stock, editable prices and stock per product with a 3D model viewer, a partner tracker with three stages, a monthly task plan and team roles.">
+<meta name="claude:search" content="A small team app for making and selling 3D-printed desk stands, behind a login. Tabs for orders, a gallery of all designs with 3D models, editable pricing, stock with a print log, partners, a monthly task plan, and team roles with sales partners and commission voting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -58,22 +58,39 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar i{display:block;height:22px;background:var(--acc);border-radius:6px;min-width:2px}
 .bar span:last-child{text-align:right;font-weight:700}
 .prod .row{display:flex;gap:8px;align-items:center}
-.prod .stock{font-size:28px;font-weight:700;min-width:2.2em;text-align:center}
+.prod .stock{font-size:34px;font-weight:700;min-width:2.2em;text-align:center}
 .price{display:flex;align-items:center;gap:6px;font-size:28px;font-weight:700;color:var(--acc2)}
 .price input{font-size:24px;font-weight:700;width:5em;color:var(--acc2)}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
 .math{font-size:14px;color:var(--mute);margin-top:8px}
-#viewer{height:min(60vh,420px);border-radius:14px;background:light-dark(#f4f2ee,#1d1b19);border:1px solid var(--line);position:relative;overflow:hidden;touch-action:none}
-#viewer .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
-.vbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.dcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.view{height:280px;background:light-dark(#f4f2ee,#1d1b19);position:relative;touch-action:none;border-bottom:1px solid var(--line)}
+.view .hint{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--mute);pointer-events:none}
+.view.none{display:grid;place-items:center;color:var(--mute);font-size:14px}
+.dinfo{padding:16px 18px 18px;display:grid;gap:10px}
+.dinfo h3{margin:0;font-size:22px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dinfo h3 small{font-size:22px;color:var(--acc2)}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.chip i{width:18px;height:18px;border-radius:50%;border:1px solid #0003}
+.dinfo ul{margin:0;padding-left:18px;color:var(--mute)}
+.facts{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.facts b{color:var(--ink);font-size:16px}
+.rows{display:grid;gap:6px;margin-top:10px}.rows div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px;font-size:15px}.rows div:last-child{border:0}
+.big{font-size:56px;font-weight:700;line-height:1}
+.low{color:var(--bad);font-weight:600;font-size:14px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
 .col h3{display:flex;justify-content:space-between}
 .pc{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .pc b{display:block}.pc small{color:var(--mute)}
 .pc .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.task{display:grid;grid-template-columns:28px minmax(0,1fr) 8.5em 36px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.task.done span{text-decoration:line-through;color:var(--mute)}
+.plan{display:grid;gap:16px;max-width:900px}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mhead h3{margin:0;font-size:22px}.mhead small{color:var(--mute);font-size:14px}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr) auto 36px;grid-template-areas:"c t w x";gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task>input{grid-area:c}.task .t{grid-area:t;font-size:16px;line-height:1.4}.task select{grid-area:w;width:auto;min-height:36px;padding:4px 10px;font-size:14px;border-radius:999px}.task .x{grid-area:x}
+.task.done .t{text-decoration:line-through;color:var(--mute)}
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 6px}.prog i{display:block;height:100%;background:var(--ok)}
 .note{border-left:5px solid var(--acc);padding:10px 14px;background:var(--panel);border-radius:8px;margin-bottom:16px}
 .empty{color:var(--mute);padding:14px 0}
@@ -87,7 +104,7 @@ dialog::backdrop{background:#0008}
 .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .who button{min-height:36px;padding:6px 12px;font-size:14px;background:#141414;color:#fff;border-color:#141414}
 section.ro form,section.ro .row button,section.ro input,section.ro select,section.ro button.x{pointer-events:none;opacity:.55}
-@media(max-width:600px){.task{grid-template-columns:28px minmax(0,1fr) 36px}.task select{grid-column:2}}
+@media(max-width:600px){.task{grid-template-columns:28px minmax(0,1fr) 36px;grid-template-areas:"c t x" "c w x";row-gap:6px}.task select{justify-self:start}}
 </style>
 </head>
 <body>
@@ -130,21 +147,38 @@ section.ro form,section.ro .row button,section.ro input,section.ro select,sectio
     </div>
   </section>
 
-  <section id="products" role="tabpanel" hidden>
-    <h2>Products</h2>
-    <p class="sub">Click a price or stock number to change it.</p>
-    <div id="viewer"><span class="hint">Drag to turn, scroll or pinch to zoom</span></div>
-    <div class="vbar" id="vbar"></div>
+  <section id="designs" role="tabpanel" hidden>
+    <h2>Designs</h2>
+    <p class="sub">Every design we print, side by side. Drag a model to turn it, scroll or pinch to zoom.</p>
+    <div class="dgrid" id="dlist"></div>
+  </section>
+
+  <section id="pricing" role="tabpanel" hidden>
+    <h2>Pricing</h2>
+    <p class="sub">Change a price and the profit updates everywhere.</p>
     <div class="grid" id="plist"></div>
     <div class="grid" style="margin-top:14px">
       <div class="card"><h3>Cost per stand</h3>
-        <div class="price">€<input id="cost" type="number" min="0" step="0.1" inputmode="decimal"></div>
-        <p class="math">Filament ~€0.70 + failed prints, power, wear ~€0.30. Goes back to Filip before the split.</p>
+        <div class="price">€<input id="cost" type="number" min="0" step="0.1" inputmode="decimal" aria-label="Cost per stand"></div>
+        <p class="math">Filament about €0.70, plus failed prints, power and printer wear about €0.30. Goes back to Filip before the split.</p>
       </div>
       <form class="card" id="pform"><h3>Add a product</h3>
         <div class="form"><label>Name<input id="np-name" required></label><label>Price €<input id="np-price" type="number" min="0" step="0.5" value="3" inputmode="decimal"></label><button class="go">Add</button></div>
       </form>
     </div>
+  </section>
+
+  <section id="stock" role="tabpanel" hidden>
+    <h2>Stock</h2>
+    <p class="sub">Stands that are printed and ready to sell. Sales take them off by themselves.</p>
+    <div class="grid" id="stocks"></div>
+    <div class="grid" style="margin-top:14px">
+      <form class="card" id="prform"><h3>Log finished prints</h3>
+        <div class="form"><label>Product<select id="pr-prod"></select></label><label>How many<input id="pr-qty" type="number" min="1" value="1" inputmode="numeric"></label><button class="go">Add to stock</button></div>
+      </form>
+      <div class="card"><h3>Printer</h3><p style="margin:0">Prusa MINI: <b>not connected yet</b>. Later the printer can log finished prints here by itself. Until then, log them by hand.</p></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Print log</h3><div class="scroll" id="prlog"></div></div>
   </section>
 
   <section id="partners" role="tabpanel" hidden>
@@ -163,13 +197,13 @@ section.ro form,section.ro .row button,section.ro input,section.ro select,sectio
   <section id="plan" role="tabpanel" hidden>
     <h2>Monthly plan</h2>
     <p class="sub">Tick tasks when done. Launch is the first week of the second semester.</p>
-    <form class="card form" id="tform" style="margin-bottom:14px">
+    <form class="card form" id="tform" style="margin-bottom:14px;max-width:900px">
       <label>Month<select id="t-month"></select></label>
       <label style="grid-column:span 2">Task<input id="t-text" required></label>
       <label>Who<select id="t-who"></select></label>
       <button class="go">Add task</button>
     </form>
-    <div class="grid" id="months"></div>
+    <div class="plan" id="months"></div>
   </section>
 
   <section id="team" role="tabpanel" hidden>
@@ -208,6 +242,7 @@ const STAGES=[["want","Want to ask"],["asked","Asked"],["joined","Joined us"]];
 const DEF={
   settings:[{id:"main",cost:1},{id:"commission",type:"fixed",value:1,status:"Not decided",votes:{}}],
   sellers:[],
+  prints:[],
   products:[
     {id:"flat",name:"Flat stand",price:2,stock:0,model:"plain",color:"#e2701f",order:1},
     {id:"rim",name:"Stand with border",price:2,stock:0,model:"rim",color:"#e2701f",order:2},
@@ -238,6 +273,11 @@ const OPTS=[["f0.5","fixed",0.5],["f1","fixed",1],["p10","pct",10],["p20","pct",
 const optLabel=(t,v)=>t==="pct"?`${v}% of price`:`${eur(v)} per stand`;
 const commRule=()=>get("settings","commission")||{type:"fixed",value:1,votes:{}};
 const commFor=(price,r=commRule())=>Math.round((r.type==="pct"?price*num(r.value)/100:num(r.value))*100)/100;
+const DESIGNS={
+  plain:["Round, 98 mm across","Flat top, no border","8° wedge levels the tilted desk","Hook drops into the pen groove","FMS logo cut into the top"],
+  rim:["Round, 98 mm across","4 mm border so bottles can't slip off","8° wedge levels the tilted desk","Hook drops into the pen groove","FMS logo cut into the top"],
+  pink:["Flower-shaped wavy edge","Heart and FMS cut into the top","8° wedge levels the tilted desk","Hook drops into the pen groove"]};
+const COLORS={"#e2701f":"Orange","#f582b9":"Pink","#f48fb1":"Pink"};
 const SST=[["possible","Possible"],["asked","Asked"],["in","Selling for us"],["no","Said no"]];
 const sellerNames=()=>list("sellers").filter(x=>x.status==="in").map(x=>x.name);
 
@@ -272,7 +312,7 @@ function failed(e){
 }
 const can=c=>mode==="local"||me?.perms?.[c]==="edit";
 function gate(){ // read-only look for sections you can't edit (server checks too)
-  [["orders","orders"],["products","products"],["partners","partners"],["plan","tasks"],["team","sellers"]].forEach(([s,c])=>$(s).classList.toggle("ro",!can(c)));
+  [["orders","orders"],["pricing","products"],["stock","products"],["partners","partners"],["plan","tasks"],["team","sellers"]].forEach(([s,c])=>$(s).classList.toggle("ro",!can(c)));
 }
 function openApp(){
   $("login").hidden=true;$("app").hidden=false;
@@ -321,10 +361,10 @@ async function start(){
 }
 
 // ---- tabs ----
-const TABS=[["orders","Orders"],["products","Products"],["partners","Partners"],["plan","Plan"],["team","Team"]];
+const TABS=[["orders","Orders"],["designs","Designs"],["pricing","Pricing"],["stock","Stock"],["partners","Partners"],["plan","Plan"],["team","Team"]];
 const ids=TABS.map(t=>t[0]);
 $("tabs").innerHTML=TABS.map(([id,l])=>`<button role="tab" id="t-${id}" data-id="${id}">${l}</button>`).join("");
-function show(id){if(!ids.includes(id))id="orders";ids.forEach(s=>{$(s).hidden=s!==id;$("t-"+s).setAttribute("aria-selected",s===id)});if(id==="products")window.viewerShow?.()}
+function show(id){if(id==="products")id="designs";if(!ids.includes(id))id="orders";ids.forEach(s=>{$(s).hidden=s!==id;$("t-"+s).setAttribute("aria-selected",s===id)});if(id==="designs")window.viewersShow?.()}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){location.hash=b.dataset.id;show(b.dataset.id)}});
 addEventListener("hashchange",()=>show(location.hash.slice(1)));
 
@@ -352,15 +392,36 @@ function render(){
   const bars=(rows,el)=>{const mx=Math.max(1,...rows.map(r=>r[1]));$(el).innerHTML=rows.length?rows.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><span>${v}</span></div>`).join(""):`<p class="empty">Nothing yet.</p>`};
   bars(group(o=>o.seller),"bysel");bars(group(o=>get("products",o.product)?.name||"?"),"byprod");
 
-  // products
+  // designs (viewers stay alive between renders)
+  const okc=x=>/^#[0-9a-f]{6}$/i.test(x)?x:"#e2701f";
+  const sig=ps.map(p=>p.id+"/"+p.model+"/"+okc(p.color)).join("|");
+  if($("dlist").dataset.sig!==sig){
+    $("dlist").dataset.sig=sig;window.viewersReset?.();
+    $("dlist").innerHTML=ps.map(p=>`<div class="dcard" data-pid="${esc(p.id)}">${p.model?`<div class="view" data-model="${esc(p.model)}" data-color="${okc(p.color)}"></div>`:`<div class="view none">No 3D model yet</div>`}<div class="dinfo"></div></div>`).join("");
+    if(!$("designs").hidden)window.viewersShow?.();
+  }
+  ps.forEach(p=>{const el=$("dlist").querySelector(`[data-pid="${CSS.escape(p.id)}"] .dinfo`);if(!el)return;
+    el.innerHTML=`<h3>${esc(p.name)}<small>${eur(num(p.price))}</small></h3>
+      <span class="chip"><i style="background:${okc(p.color)}"></i>${COLORS[okc(p.color).toLowerCase()]||okc(p.color)}</span>
+      ${DESIGNS[p.model]?`<ul>${DESIGNS[p.model].map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+      <div class="facts"><span><b>${num(p.stock)}</b> in stock</span><span><b>${os.filter(o=>o.product===p.id).reduce((s,o)=>s+num(o.qty),0)}</b> sold</span></div>`});
+
+  // pricing
   $("cost").value=c;
-  $("plist").innerHTML=ps.map(p=>{const pr=num(p.price),soldP=os.filter(o=>o.product===p.id).reduce((s,o)=>s+num(o.qty),0);return `<div class="card prod">
-    <h3><span class="dot" style="background:${/^#[0-9a-f]{6}$/i.test(p.color)?p.color:"#e2701f"}"></span>${esc(p.name)}</h3>
+  $("plist").innerHTML=ps.map(p=>{const pr=num(p.price),mine=os.filter(o=>o.product===p.id),n=mine.reduce((s,o)=>s+num(o.qty),0),m=mine.reduce((s,o)=>s+num(o.total),0);return `<div class="card prod">
+    <h3><span class="dot" style="background:${okc(p.color)}"></span>${esc(p.name)}</h3>
     <div class="price">€<input type="number" min="0" step="0.5" value="${pr}" data-price="${esc(p.id)}" aria-label="Price of ${esc(p.name)}" inputmode="decimal"></div>
-    <div class="math">Profit ${eur(pr-c)} per stand, ${eur((pr-c)/3)} each of us. Sold ${soldP}.</div>
-    <p style="margin:12px 0 4px;font-size:14px;color:var(--mute)">In stock</p>
-    <div class="row"><button class="sm" data-st="${esc(p.id)}" data-d="-1" aria-label="One less">−</button><input class="stock" type="number" min="0" value="${num(p.stock)}" data-stock="${esc(p.id)}" aria-label="Stock of ${esc(p.name)}" style="width:4.5em" inputmode="numeric"><button class="sm" data-st="${esc(p.id)}" data-d="1" aria-label="One more">+</button>
-    ${p.model?`<button class="sm" data-view="${esc(p.id)}">See 3D</button>`:`<button class="x" data-delp="${esc(p.id)}">Delete</button>`}</div></div>`}).join("");
+    <div class="rows"><div><span>Cost</span><b>${eur(c)}</b></div><div><span>Profit per stand</span><b>${eur(pr-c)}</b></div><div><span>Each of us per stand</span><b>${eur((pr-c)/3)}</b></div><div><span>Sold so far</span><b>${n} · ${eur(m)}</b></div></div>
+    ${p.model?"":`<button class="x" data-delp="${esc(p.id)}" style="margin-top:8px">Delete product</button>`}</div>`}).join("");
+
+  // stock
+  keep($("pr-prod"),ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(""));
+  $("stocks").innerHTML=ps.map(p=>{const st=num(p.stock);return `<div class="card prod">
+    <h3><span class="dot" style="background:${okc(p.color)}"></span>${esc(p.name)}</h3>
+    <p class="${st<5?"low":"math"}" style="margin:4px 0 12px">${st===0?"Out of stock, print more":st<5?"Running low":"ready to sell"}</p>
+    <div class="row"><button class="sm" data-st="${esc(p.id)}" data-d="-1" aria-label="One less">−</button><input class="stock" type="number" min="0" value="${st}" data-stock="${esc(p.id)}" aria-label="Stock of ${esc(p.name)}" style="width:4.5em" inputmode="numeric"><button class="sm" data-st="${esc(p.id)}" data-d="1" aria-label="One more">+</button></div></div>`}).join("");
+  const prs=list("prints").sort((a,b)=>(b.created||0)-(a.created||0));
+  $("prlog").innerHTML=prs.length?`<table><thead><tr><th>Date</th><th>Product</th><th class="n">Printed</th><th>Logged by</th><th></th></tr></thead><tbody>${prs.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(get("products",x.product)?.name||x.productName||"?")}</td><td class="n">${esc(x.qty)}</td><td>${x.editedBy?pill(x.editedBy):""}</td><td><button class="x" data-delpr="${esc(x.id)}" aria-label="Delete">✕</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No prints logged yet.</p>`;
 
   // partners
   const pas=list("partners").sort((a,b)=>(a.created||0)-(b.created||0));
@@ -373,7 +434,7 @@ function render(){
   const whoOpts=w=>["All",...PEOPLE].map(n=>`<option ${n===w?"selected":""}>${n}</option>`).join("");
   keep($("t-who"),whoOpts("All"));
   $("months").innerHTML=MONTHS.map(m=>{const t=ts.filter(x=>x.month===m).sort((a,b)=>(a.order??1e15)-(b.order??1e15));if(!t.length)return"";const d=t.filter(x=>x.done).length;
-    return `<div class="card"><h3>${m}</h3><div class="prog"><i style="width:${d/t.length*100}%"></i></div><small style="color:var(--mute)">${d} of ${t.length} done</small>${t.map(x=>`<div class="task ${x.done?"done":""}"><input type="checkbox" data-done="${esc(x.id)}" ${x.done?"checked":""} aria-label="Done"><span>${esc(x.text)}</span><select data-who="${esc(x.id)}" aria-label="Who">${whoOpts(x.who)}</select><button class="x" data-delt="${esc(x.id)}" aria-label="Delete task">✕</button></div>`).join("")}</div>`}).join("");
+    return `<div class="card"><div class="mhead"><h3>${m}</h3><small>${d} of ${t.length} done</small></div><div class="prog"><i style="width:${d/t.length*100}%"></i></div>${t.map(x=>`<div class="task ${x.done?"done":""}"><input type="checkbox" data-done="${esc(x.id)}" ${x.done?"checked":""} aria-label="Done"><span class="t">${esc(x.text)}</span><select data-who="${esc(x.id)}" aria-label="Who does it">${whoOpts(x.who)}</select><button class="x" data-delt="${esc(x.id)}" aria-label="Delete task">✕</button></div>`).join("")}</div>`}).join("");
 
   $("people").innerHTML=ROLES.map(([n,r,o])=>{const mine=ts.filter(t=>t.who===n&&!t.done).length;return `<div class="card"><h3>${pill(n)}</h3><b style="font-size:20px">${r}</b><ul>${o.map(x=>`<li>${x}</li>`).join("")}</ul><small style="color:var(--mute)">${mine} open tasks</small></div>`}).join("");
 
@@ -437,8 +498,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.delpa){const p=get("partners",d.delpa);if(p){del("partners",p.id);toast("Partner deleted",()=>put("partners",{...p,deleted:false}))}}
   if(d.delt){const t=get("tasks",d.delt);if(t){del("tasks",t.id);toast("Task deleted",()=>put("tasks",{...t,deleted:false}))}}
   if(d.delp){const p=get("products",d.delp);if(p){del("products",p.id);toast("Product deleted",()=>put("products",{...p,deleted:false}))}}
-  if(d.view){window.viewerPick?.(get("products",d.view));$("viewer").scrollIntoView({behavior:"smooth",block:"start"})}
+  if(d.delpr){const x=get("prints",d.delpr);if(!x)return;const p=get("products",x.product);del("prints",x.id);if(p)put("products",{...p,stock:Math.max(0,num(p.stock)-num(x.qty))});
+    toast("Print log removed, stock taken off",()=>{put("prints",{...x,deleted:false});const q=get("products",x.product);if(q)put("products",{...q,stock:num(q.stock)+num(x.qty)})})}
 });
+$("prform").addEventListener("submit",e=>{e.preventDefault();const p=get("products",$("pr-prod").value);if(!p)return;const qty=Math.max(1,Math.round(num($("pr-qty").value)));
+  const now=new Date();put("prints",{id:uid(),created:Date.now(),date:`${now.getDate()}.${now.getMonth()+1}.${now.getFullYear()}`,product:p.id,productName:p.name,qty});
+  put("products",{...p,stock:num(p.stock)+qty});$("pr-qty").value=1;toast(`+${qty} ${p.name} in stock`)});
 $("pform").addEventListener("submit",e=>{e.preventDefault();const n=$("np-name").value.trim();if(!n)return;put("products",{id:uid(),name:n,price:num($("np-price").value),stock:0,order:Date.now()});$("np-name").value=""});
 $("paform").addEventListener("submit",e=>{e.preventDefault();const n=$("pa-name").value.trim();if(!n)return;put("partners",{id:uid(),name:n,note:$("pa-note").value.trim(),who:$("pa-who").value,stage:"want",created:Date.now()});$("pa-name").value="";$("pa-note").value=""});
 $("sform").addEventListener("submit",e=>{e.preventDefault();const n=$("s-name").value.trim();if(!n)return;put("sellers",{id:uid(),name:n,note:$("s-note").value.trim(),who:$("s-who").value,status:"possible",created:Date.now()});$("s-name").value="";$("s-note").value=""});
@@ -453,49 +518,30 @@ start();
 import * as THREE from "three";
 import {STLLoader} from "three/addons/loaders/STLLoader.js";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
-const box=document.getElementById("viewer"),vbar=document.getElementById("vbar");
-let renderer,scene,camera,controls,group,mesh,cur=null,started=false;
-const cache={},loader=new STLLoader(),T=8*Math.PI/180;
-function init(){
-  started=true;
-  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(renderer.domElement);
-  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(35,1,1,2000);camera.up.set(0,0,1);camera.position.set(-150,-190,150);
-  controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,5);controls.enableDamping=true;controls.minDistance=90;controls.maxDistance=600;
+const loader=new STLLoader(),cache={},T=8*Math.PI/180,views=[];
+const load=m=>cache[m]||(cache[m]=new Promise((res,rej)=>loader.load(m+".stl",g=>{g.computeVertexNormals();res(g)},undefined,rej)));
+const wood=new THREE.MeshStandardMaterial({color:0xc9a57a,roughness:.85});
+function make(box){
+  box.dataset.on=1;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(renderer.domElement);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,1,2000);camera.up.set(0,0,1);camera.position.set(-130,-170,135);
+  const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,4);controls.enableDamping=true;controls.minDistance=90;controls.maxDistance=500;
   scene.add(new THREE.HemisphereLight(0xffffff,0x887766,1.6));
   const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-80,-120,200);scene.add(sun);
   const fill=new THREE.DirectionalLight(0xffffff,.6);fill.position.set(120,80,60);scene.add(fill);
-  group=new THREE.Group();group.rotation.x=T;scene.add(group); // tilt desk 8°, stand top ends up level
-  const wood=new THREE.MeshStandardMaterial({color:0xc9a57a,roughness:.85});
-  const add=(w,d,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),wood);m.position.set(x,y,z);group.add(m)};
-  add(240,150,14,0,-42,-7);        // desk board, top at z=0, up to the groove
-  add(240,18,7,0,42,-10.5);        // groove floor at z=-7
-  add(240,16,18,0,59,-5);          // rail on the high edge
+  const g=new THREE.Group();g.rotation.x=T;scene.add(g); // desk tilted 8°, stand top ends up level
+  const add=(w,d,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),wood);m.position.set(x,y,z);g.add(m)};
+  add(200,130,12,0,-32,-6);add(200,18,6,0,42,-10);add(200,16,16,0,59,-5);
+  const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};
   const ro=new ResizeObserver(size);ro.observe(box);size();
-  renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+  renderer.setAnimationLoop(()=>{if(!box.offsetParent)return;controls.update();renderer.render(scene,camera)});
+  load(box.dataset.model).then(geo=>{g.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:box.dataset.color,roughness:.55})))})
+    .catch(()=>{box.insertAdjacentHTML("beforeend",'<span class="hint">Could not load the 3D model</span>')});
+  views.push({renderer,ro,controls});
 }
-function size(){const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
-async function load(model){
-  if(!cache[model])cache[model]=new Promise((res,rej)=>loader.load(model+".stl",g=>{g.computeVertexNormals();res(g)},undefined,rej));
-  return cache[model];
-}
-async function pick(p){
-  if(!p||!p.model)return;cur=p;if(!started)init();
-  vbar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.vp===p.id));
-  try{
-    const g=await load(p.model);if(cur!==p)return;
-    if(mesh)group.remove(mesh);
-    mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:p.color||"#e2701f",roughness:.55,metalness:0}));group.add(mesh);
-  }catch{box.querySelector(".hint").textContent="Could not load the 3D model"}
-}
-function bar(){
-  const ps=(window.appProducts?.()||[]).filter(p=>p.model);
-  vbar.innerHTML=ps.map(p=>`<button class="sm" data-vp="${p.id}">${p.name.replace(/[&<>"']/g,"")}</button>`).join("");
-  vbar.onclick=e=>{const b=e.target.closest("button");if(b)pick(ps.find(p=>p.id===b.dataset.vp))};
-  return ps;
-}
-window.viewerPick=p=>{bar();pick(p)};
-window.viewerShow=()=>{const ps=bar();if(!cur)pick(ps[0]);else pick(cur)};
-if(!document.getElementById("products").hidden)window.viewerShow();
+window.viewersShow=()=>document.querySelectorAll("#dlist .view[data-model]:not([data-on])").forEach(make);
+window.viewersReset=()=>{views.splice(0).forEach(v=>{v.renderer.setAnimationLoop(null);v.ro.disconnect();v.controls.dispose();v.renderer.dispose()})};
+if(!document.getElementById("designs").hidden)window.viewersShow();
 </script>
 </body>
 </html>

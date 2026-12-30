@@ -507,7 +507,8 @@ function render(){
   keep($("t-month"),MONTHS.map(m=>`<option>${m}</option>`).join(""));
   const whoOpts=w=>["All",...PEOPLE].map(n=>`<option ${n===w?"selected":""}>${n}</option>`).join("");
   keep($("t-who"),whoOpts("All"));
-  $("months").innerHTML=MONTHS.map(m=>{const WHO=[...PEOPLE,"All"],wi=w=>{const i=WHO.indexOf(w);return i<0?9:i};const t=ts.filter(x=>x.month===m).sort((a,b)=>wi(a.who)-wi(b.who)||(a.order??1e15)-(b.order??1e15)); // grouped by person: Filip, Simon, Matúš, Allif(!t.length)return"";const d=t.filter(x=>x.done).length;
+  // Plan tasks grouped by person (Filip, Simon, Matúš, All) within each month
+  $("months").innerHTML=MONTHS.map(m=>{const WHO=[...PEOPLE,"All"],wi=w=>{const i=WHO.indexOf(w);return i<0?9:i};const t=ts.filter(x=>x.month===m).sort((a,b)=>wi(a.who)-wi(b.who)||(a.order??1e15)-(b.order??1e15));if(!t.length)return"";const d=t.filter(x=>x.done).length;
     return `<div class="card"><div class="mhead"><h3>${m}</h3><small>${d} of ${t.length} done</small></div><div class="prog"><i style="width:${d/t.length*100}%"></i></div>${t.map(x=>`<div class="task ${x.done?"done":""}"><input type="checkbox" data-done="${esc(x.id)}" ${x.done?"checked":""} aria-label="Done"><span class="t">${esc(x.text)}</span><select data-who="${esc(x.id)}" aria-label="Who does it">${whoOpts(x.who)}</select><button class="x" data-delt="${esc(x.id)}" aria-label="Delete task">✕</button></div>`).join("")}</div>`}).join("");
 
   $("people").innerHTML=ROLES.map(([n,r,o])=>{const mine=ts.filter(t=>t.who===n&&!t.done).length;return `<div class="card"><h3>${pill(n)}</h3><b style="font-size:20px">${r}</b><ul>${o.map(x=>`<li>${x}</li>`).join("")}</ul><small style="color:var(--mute)">${mine} open tasks</small></div>`}).join("");
